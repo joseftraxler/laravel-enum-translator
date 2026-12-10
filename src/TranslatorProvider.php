@@ -10,9 +10,6 @@ class TranslatorProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->singleton(
-            Contracts\Translator::class,
-            fn () => $this->app->make(Translator::class),
-        );
+        $this->app->singleton(Contracts\Translator::class, Translator::class);
     }
 }

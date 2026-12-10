@@ -25,12 +25,8 @@ trait TranslatableEnum
     public static function selectOptions(?string $locale = null): array
     {
         $result = [];
-        // @phpstan-ignore-next-line
-        $propName = is_subclass_of(self::class, \BackedEnum::class)
-            ? 'value'
-            : 'name';
         foreach (self::cases() as $case) {
-            $result[$case->{$propName}] = $case->trans($locale);
+            $result[$case instanceof \BackedEnum ? $case->value : $case->name] = $case->trans($locale);
         }
         return $result;
     }
