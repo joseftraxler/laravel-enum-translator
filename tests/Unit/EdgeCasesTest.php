@@ -14,8 +14,7 @@ use Tests\Examples\TestExampleEnum;
 use Tests\Stubs\FakeTranslator;
 use UnitEnum;
 
-// Documents the current fallback behaviour for unusual enum values.
-// Known deviations from the intended behaviour are tracked in #6.
+// Documents the fallback behaviour for unusual enum values.
 final class EdgeCasesTest extends TestCase
 {
     /**
@@ -23,9 +22,77 @@ final class EdgeCasesTest extends TestCase
      */
     public static function dataFormatsPureEnumNameAsFallbackLabelProvider(): iterable
     {
-        yield "'XMLParser' stays 'XMLParser' (current behaviour, see #6)" => [
+        yield "'XMLParser' becomes 'XML Parser'" => [
             TestExampleEnum::XMLParser,
-            'XMLParser',
+            'XML Parser',
+        ];
+        yield "'HTTPRequest' becomes 'HTTP Request'" => [
+            TestExampleEdgeCasesEnum::HTTPRequest,
+            'HTTP Request',
+        ];
+        yield "'getHTTPResponse' becomes 'Get HTTP Response'" => [
+            TestExampleEdgeCasesEnum::getHTTPResponse,
+            'Get HTTP Response',
+        ];
+        yield "'fooBAR_baz' becomes 'Foo BAR baz'" => [
+            TestExampleEdgeCasesEnum::fooBAR_baz,
+            'Foo BAR baz',
+        ];
+        yield "'XMLHttpRequest' becomes 'XML Http Request'" => [
+            TestExampleEdgeCasesEnum::XMLHttpRequest,
+            'XML Http Request',
+        ];
+        yield "'ÚčetníDoklad' becomes 'Účetní Doklad'" => [
+            TestExampleEdgeCasesEnum::ÚčetníDoklad,
+            'Účetní Doklad',
+        ];
+        yield "'UserIDs' becomes 'User IDs'" => [
+            TestExampleEdgeCasesEnum::UserIDs,
+            'User IDs',
+        ];
+        yield "'ListAPIs' becomes 'List APIs'" => [
+            TestExampleEdgeCasesEnum::ListAPIs,
+            'List APIs',
+        ];
+        yield "'getURLs' becomes 'Get URLs'" => [
+            TestExampleEdgeCasesEnum::getURLs,
+            'Get URLs',
+        ];
+        yield "'PDFsExport' becomes 'PDFs Export'" => [
+            TestExampleEdgeCasesEnum::PDFsExport,
+            'PDFs Export',
+        ];
+        yield "'UserIDsList' becomes 'User IDs List'" => [
+            TestExampleEdgeCasesEnum::UserIDsList,
+            'User IDs List',
+        ];
+        yield "'ATest' becomes 'A Test'" => [
+            TestExampleEdgeCasesEnum::ATest,
+            'A Test',
+        ];
+        yield "'IOError' becomes 'IO Error'" => [
+            TestExampleEdgeCasesEnum::IOError,
+            'IO Error',
+        ];
+        yield "'HTTP2Request' becomes 'HTTP2 Request'" => [
+            TestExampleEdgeCasesEnum::HTTP2Request,
+            'HTTP2 Request',
+        ];
+        yield "'S3Bucket' becomes 'S3 Bucket'" => [
+            TestExampleEdgeCasesEnum::S3Bucket,
+            'S3 Bucket',
+        ];
+        yield "'XMLSchema' becomes 'XML Schema'" => [
+            TestExampleEdgeCasesEnum::XMLSchema,
+            'XML Schema',
+        ];
+        yield "'APISettings' becomes 'API Settings'" => [
+            TestExampleEdgeCasesEnum::APISettings,
+            'API Settings',
+        ];
+        yield "'HTTPs' stays 'HTTPs'" => [
+            TestExampleEdgeCasesEnum::HTTPs,
+            'HTTPs',
         ];
         yield "'Version2Beta' becomes 'Version2 Beta'" => [
             TestExampleEnum::Version2Beta,
@@ -87,6 +154,34 @@ final class EdgeCasesTest extends TestCase
         yield "'XML_parser' becomes 'XML parser'" => [
             TestExampleBackedEnum::XMLParser,
             'XML parser',
+        ];
+        yield "'XMLParser' becomes 'XML Parser'" => [
+            TestExampleEdgeCasesBackedEnum::AcronymFollowedByWord,
+            'XML Parser',
+        ];
+        yield "'getHTTPResponse' becomes 'Get HTTP Response'" => [
+            TestExampleEdgeCasesBackedEnum::AcronymInMiddle,
+            'Get HTTP Response',
+        ];
+        yield "'fooBAR_baz' becomes 'Foo BAR baz'" => [
+            TestExampleEdgeCasesBackedEnum::AcronymBeforeUnderscore,
+            'Foo BAR baz',
+        ];
+        yield "'ÚčetníDoklad' becomes 'Účetní Doklad'" => [
+            TestExampleEdgeCasesBackedEnum::Diacritics,
+            'Účetní Doklad',
+        ];
+        yield "'UserIDs' becomes 'User IDs'" => [
+            TestExampleEdgeCasesBackedEnum::PluralAcronym,
+            'User IDs',
+        ];
+        yield "'PDFs_export' becomes 'PDFs export'" => [
+            TestExampleEdgeCasesBackedEnum::PluralAcronymBeforeUnderscore,
+            'PDFs export',
+        ];
+        yield "'XMLSchema' becomes 'XML Schema'" => [
+            TestExampleEdgeCasesBackedEnum::AcronymFollowedByWordStartingWithS,
+            'XML Schema',
         ];
         yield "'version2_beta' becomes 'Version2 beta'" => [
             TestExampleBackedEnum::Version2Beta,

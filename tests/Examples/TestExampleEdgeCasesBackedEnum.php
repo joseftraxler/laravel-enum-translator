@@ -25,4 +25,11 @@ enum TestExampleEdgeCasesBackedEnum: string
     case LowerUpper = 'a_B';
     case MixedCaseWithUnderscore = 'mixedCase_WithUnderscore';
     case DoubleUnderscore = '__';
+    case AcronymFollowedByWord = 'XMLParser';
+    case AcronymInMiddle = 'getHTTPResponse';
+    case AcronymBeforeUnderscore = 'fooBAR_baz';
+    case Diacritics = 'ÚčetníDoklad';
+    case PluralAcronym = 'UserIDs';
+    case PluralAcronymBeforeUnderscore = 'PDFs_export';
+    case AcronymFollowedByWordStartingWithS = 'XMLSchema';
 }
