@@ -10,6 +10,22 @@ use UnitEnum;
 
 class Translator implements TranslatorInterface
 {
+    /**
+     * Labels from the Trans attribute by enum class and case name, null when the case has none.
+     * Attributes are code and cannot change at runtime, so the cache stays valid for the whole
+     * process and is bounded by the number of enum cases.
+     *
+     * @var array<class-string<UnitEnum>, array<string, string|null>>
+     */
+    private array $attributeLabels = [];
+
+    /**
+     * Resolved translator namespaces by enum class.
+     *
+     * @var array<class-string<UnitEnum>, string>
+     */
+    private array $namespaces = [];
+
     public function __construct(
         private readonly LaravelTranslator $laravelTranslator,
     ) {
@@ -24,28 +40,25 @@ class Translator implements TranslatorInterface
 
     public function transByAttribute(UnitEnum $enum): ?string
     {
-        $ref = new \ReflectionEnumUnitCase($enum, $enum->name);
-        $attributes = $ref->getAttributes(Attributes\Trans::class);
+        $labels = $this->attributeLabels[$enum::class] ?? [];
 
-        if (! isset($attributes[0])) {
-            return null;
+        // A cached null means the case has no attribute
+        if (array_key_exists($enum->name, $labels)) {
+            return $labels[$enum->name];
         }
 
-        return $attributes[0]->newInstance()->label;
+        $ref = new \ReflectionEnumUnitCase($enum, $enum->name);
+        $attributes = $ref->getAttributes(Attributes\Trans::class);
+        $label = isset($attributes[0]) ? $attributes[0]->newInstance()->label : null;
+
+        return $this->attributeLabels[$enum::class][$enum->name] = $label;
     }
 
     public function transByTranslator(
         UnitEnum $enum,
         ?string $locale = null,
     ): ?string {
-        $ref = new \ReflectionEnum($enum);
-        $attributes = $ref->getAttributes(Attributes\TranslatorNamespace::class);
-
-        $namespace = isset($attributes[0])
-            ? $attributes[0]->newInstance()->path
-            : 'enums.' . $enum::class;
-
-        $namespace = rtrim($namespace, '.');
+        $namespace = $this->namespaces[$enum::class] ??= $this->resolveNamespace($enum);
         $value = $this->getEnumValue($enum);
         $laravelTranslator = $this->laravelTranslator;
 
@@ -124,6 +137,18 @@ class Translator implements TranslatorInterface
         $value = mb_ucfirst($value);
 
         return $value;
+    }
+
+    private function resolveNamespace(UnitEnum $enum): string
+    {
+        $ref = new \ReflectionEnum($enum);
+        $attributes = $ref->getAttributes(Attributes\TranslatorNamespace::class);
+
+        $namespace = isset($attributes[0])
+            ? $attributes[0]->newInstance()->path
+            : 'enums.' . $enum::class;
+
+        return rtrim($namespace, '.');
     }
 
     /**
