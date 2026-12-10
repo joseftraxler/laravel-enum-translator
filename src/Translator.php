@@ -98,7 +98,10 @@ class Translator implements TranslatorInterface
 
     public function humanReadableValue(UnitEnum $enum): string
     {
-        $original = $this->getEnumValue($enum);
+        // An int value means nothing as a label, so int-backed enums use the case name
+        $original = $enum instanceof \BackedEnum && is_string($enum->value)
+            ? $enum->value
+            : $enum->name;
         $value = str_replace(['_', '-'], ' ', $original);
 
         // Uppercase words are acronyms and keep their case
