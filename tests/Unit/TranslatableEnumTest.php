@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use Illuminate\Support\Facades\Facade;
-use JosefTraxler\LaravelEnumTranslator\Contracts\Translator as TranslatorContract;
+use JosefTraxler\LaravelEnumTranslator\Facades\Translator as TranslatorFacade;
 use JosefTraxler\LaravelEnumTranslator\Translator;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
@@ -30,19 +30,14 @@ final class TranslatableEnumTest extends TestCase
 
         $this->laravelTranslator = new FakeTranslator();
 
-        // The trait resolves the translator through the facade, so the facade root
-        // only needs to provide the single service via ArrayAccess.
+        // The trait resolves the translator through the facade, a swapped instance needs no application.
         Facade::clearResolvedInstances();
-        // @phpstan-ignore argument.type
-        Facade::setFacadeApplication([
-            TranslatorContract::class => new Translator($this->laravelTranslator),
-        ]);
+        TranslatorFacade::swap(new Translator($this->laravelTranslator));
     }
 
     protected function tearDown(): void
     {
         Facade::clearResolvedInstances();
-        Facade::setFacadeApplication(null);
 
         parent::tearDown();
     }
