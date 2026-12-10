@@ -453,7 +453,7 @@ This allows seamless integration with Blade without explicit method calls.
 
 ## Testing
 
-The package uses **Pest** for testing. Run tests with:
+The package uses **PHPUnit** for testing. Run tests with:
 
 ```bash
 composer test

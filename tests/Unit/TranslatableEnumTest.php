@@ -2,9 +2,13 @@
 
 declare(strict_types=1);
 
+namespace Tests\Unit;
+
 use Illuminate\Support\Facades\Facade;
 use JosefTraxler\LaravelEnumTranslator\Contracts\Translator as TranslatorContract;
 use JosefTraxler\LaravelEnumTranslator\Translator;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
 use Tests\Examples\TestExampleBackedEnum;
 use Tests\Examples\TestExampleEdgeCasesEnum;
 use Tests\Examples\TestExampleEnum;
@@ -15,146 +19,204 @@ use Tests\Examples\TestExampleTranslatedBackedEnum;
 use Tests\Examples\TestExampleTranslatedEnum;
 use Tests\Stubs\FakeTranslator;
 
-// The trait resolves the translator through the facade, so the facade root
-// only needs to provide the single service via ArrayAccess.
-beforeEach(function () {
-    $this->laravelTranslator = new FakeTranslator();
+final class TranslatableEnumTest extends TestCase
+{
+    private FakeTranslator $laravelTranslator;
 
-    Facade::clearResolvedInstances();
-    Facade::setFacadeApplication([
-        TranslatorContract::class => new Translator($this->laravelTranslator),
-    ]);
-});
+    protected function setUp(): void
+    {
+        parent::setUp();
 
-afterEach(function () {
-    Facade::clearResolvedInstances();
-    Facade::setFacadeApplication(null);
-});
+        $this->laravelTranslator = new FakeTranslator();
 
-it('formats fallback for unit enums')
-    ->expect(fn () => TestExampleEnum::InProgress->trans())
-    ->toBe('In Progress');
+        // The trait resolves the translator through the facade, so the facade root
+        // only needs to provide the single service via ArrayAccess.
+        Facade::clearResolvedInstances();
+        // @phpstan-ignore argument.type
+        Facade::setFacadeApplication([
+            TranslatorContract::class => new Translator($this->laravelTranslator),
+        ]);
+    }
 
-it('formats fallback for backed enums')
-    ->expect(fn () => TestExampleBackedEnum::InProgress->trans())
-    ->toBe('In progress');
+    protected function tearDown(): void
+    {
+        Facade::clearResolvedInstances();
+        Facade::setFacadeApplication(null);
 
-it('uses attribute translation for unit enums')
-    ->expect(fn () => TestExampleTranslatedEnum::InProgress->trans())
-    ->toBe('It\'s progressing...');
+        parent::tearDown();
+    }
 
-it('uses attribute translation for backed enums')
-    ->expect(fn () => TestExampleTranslatedBackedEnum::InProgress->trans())
-    ->toBe('It\'s progressing...');
+    #[Test]
+    public function formatsFallbackForUnitEnums(): void
+    {
+        self::assertSame('In Progress', TestExampleEnum::InProgress->trans());
+    }
 
-it('handles edge cases')
-    ->expect(fn () => TestExampleEdgeCasesEnum::camelCaseValue->trans())
-    ->toBe('Camel Case Value');
+    #[Test]
+    public function formatsFallbackForBackedEnums(): void
+    {
+        self::assertSame('In progress', TestExampleBackedEnum::InProgress->trans());
+    }
 
-it('uses translator when no attribute is defined', function () {
-    $this->laravelTranslator->addLine(
-        'enums.' . TestExampleEnum::class . '.InProgress',
-        'Processing enum...',
-    );
+    #[Test]
+    public function usesAttributeTranslationForUnitEnums(): void
+    {
+        self::assertSame('It\'s progressing...', TestExampleTranslatedEnum::InProgress->trans());
+    }
 
-    expect(TestExampleEnum::InProgress->trans())->toBe('Processing enum...');
-});
+    #[Test]
+    public function usesAttributeTranslationForBackedEnums(): void
+    {
+        self::assertSame('It\'s progressing...', TestExampleTranslatedBackedEnum::InProgress->trans());
+    }
 
-it('passes the locale to the translator', function () {
-    $key = 'enums.' . TestExampleBackedEnum::class . '.in_progress';
-    $this->laravelTranslator->addLine($key, 'Probíhá', 'cs');
+    #[Test]
+    public function handlesEdgeCases(): void
+    {
+        self::assertSame('Camel Case Value', TestExampleEdgeCasesEnum::camelCaseValue->trans());
+    }
 
-    expect(TestExampleBackedEnum::InProgress->trans('cs'))
-        ->toBe('Probíhá')
-        ->and($this->laravelTranslator->requestedLocales)
-        ->toBe(['cs']);
-});
+    #[Test]
+    public function usesTranslatorWhenNoAttributeIsDefined(): void
+    {
+        $this->laravelTranslator->addLine(
+            'enums.' . TestExampleEnum::class . '.InProgress',
+            'Processing enum...',
+        );
 
-it('builds select options for pure enums keyed by name')
-    ->expect(fn () => TestExampleSelectableEnum::selectOptions())
-    ->toBe([
-        'Active' => 'Active',
-        'Inactive' => 'Inactive',
-        'Pending' => 'Pending',
-    ]);
+        self::assertSame('Processing enum...', TestExampleEnum::InProgress->trans());
+    }
 
-// Numeric string values become integer array keys
-it('builds select options for string-backed enums keyed by value')
-    ->expect(fn () => TestExampleSelectableBackedEnum::selectOptions())
-    ->toBe([
-        1 => '1',
-        0 => '0',
-        2 => '2',
-    ]);
+    #[Test]
+    public function passesTheLocaleToTheTranslator(): void
+    {
+        $key = 'enums.' . TestExampleBackedEnum::class . '.in_progress';
+        $this->laravelTranslator->addLine($key, 'Probíhá', 'cs');
 
-it('builds select options for string-backed enums with translations', function () {
-    $this->laravelTranslator
-        ->addLine('enums.' . TestExampleBackedEnum::class . '.in_progress', 'Processing')
-        ->addLine('enums.' . TestExampleBackedEnum::class . '.USA', 'United States');
+        self::assertSame('Probíhá', TestExampleBackedEnum::InProgress->trans('cs'));
+        self::assertSame(['cs'], $this->laravelTranslator->requestedLocales);
+    }
 
-    expect(TestExampleBackedEnum::selectOptions())->toBe([
-        'in_progress' => 'Processing',
-        'USA' => 'United States',
-        'XML_parser' => 'XML parser',
-        'version2_beta' => 'Version2 beta',
-    ]);
-});
+    #[Test]
+    public function buildsSelectOptionsForPureEnumsKeyedByName(): void
+    {
+        self::assertSame(
+            [
+                'Active' => 'Active',
+                'Inactive' => 'Inactive',
+                'Pending' => 'Pending',
+            ],
+            TestExampleSelectableEnum::selectOptions(),
+        );
+    }
 
-// Current behaviour: the fallback uses the numeric value (see #8)
-it('builds select options for int-backed enums keyed by value')
-    ->expect(fn () => TestExampleSelectableIntBackedEnum::selectOptions())
-    ->toBe([
-        1 => '1',
-        0 => '0',
-        2 => '2',
-    ]);
+    // Numeric string values become integer array keys
+    #[Test]
+    public function buildsSelectOptionsForStringBackedEnumsKeyedByValue(): void
+    {
+        self::assertSame(
+            [
+                1 => '1',
+                0 => '0',
+                2 => '2',
+            ],
+            TestExampleSelectableBackedEnum::selectOptions(),
+        );
+    }
 
-it('builds select options for int-backed enums with translations', function () {
-    $namespace = 'enums.' . TestExampleSelectableIntBackedEnum::class;
-    $this->laravelTranslator
-        ->addLine($namespace . '.1', 'Active')
-        ->addLine($namespace . '.0', 'Inactive')
-        ->addLine($namespace . '.2', 'Pending');
+    #[Test]
+    public function buildsSelectOptionsForStringBackedEnumsWithTranslations(): void
+    {
+        $this->laravelTranslator
+            ->addLine('enums.' . TestExampleBackedEnum::class . '.in_progress', 'Processing')
+            ->addLine('enums.' . TestExampleBackedEnum::class . '.USA', 'United States');
 
-    expect(TestExampleSelectableIntBackedEnum::selectOptions())->toBe([
-        1 => 'Active',
-        0 => 'Inactive',
-        2 => 'Pending',
-    ]);
-});
+        self::assertSame(
+            [
+                'in_progress' => 'Processing',
+                'USA' => 'United States',
+                'XML_parser' => 'XML parser',
+                'version2_beta' => 'Version2 beta',
+            ],
+            TestExampleBackedEnum::selectOptions(),
+        );
+    }
 
-it('passes the locale to the translator for select options', function () {
-    $namespace = 'enums.' . TestExampleSelectableEnum::class;
-    $this->laravelTranslator
-        ->addLine($namespace . '.Active', 'Aktivní', 'cs')
-        ->addLine($namespace . '.Inactive', 'Neaktivní', 'cs');
+    // Current behaviour: the fallback uses the numeric value (see #8)
+    #[Test]
+    public function buildsSelectOptionsForIntBackedEnumsKeyedByValue(): void
+    {
+        self::assertSame(
+            [
+                1 => '1',
+                0 => '0',
+                2 => '2',
+            ],
+            TestExampleSelectableIntBackedEnum::selectOptions(),
+        );
+    }
 
-    expect(TestExampleSelectableEnum::selectOptions('cs'))
-        ->toBe([
-            'Active' => 'Aktivní',
-            'Inactive' => 'Neaktivní',
-            'Pending' => 'Pending',
-        ])
-        ->and($this->laravelTranslator->requestedLocales)
-        ->toBe(['cs', 'cs', 'cs']);
-});
+    #[Test]
+    public function buildsSelectOptionsForIntBackedEnumsWithTranslations(): void
+    {
+        $namespace = 'enums.' . TestExampleSelectableIntBackedEnum::class;
+        $this->laravelTranslator
+            ->addLine($namespace . '.1', 'Active')
+            ->addLine($namespace . '.0', 'Inactive')
+            ->addLine($namespace . '.2', 'Pending');
 
-it('renders the translation as html')
-    ->expect(fn () => TestExampleTranslatedEnum::InProgress->toHtml())
-    ->toBe('It\'s progressing...');
+        self::assertSame(
+            [
+                1 => 'Active',
+                0 => 'Inactive',
+                2 => 'Pending',
+            ],
+            TestExampleSelectableIntBackedEnum::selectOptions(),
+        );
+    }
 
-it('renders html in the default locale', function () {
-    TestExampleEnum::InProgress->toHtml();
+    #[Test]
+    public function passesTheLocaleToTheTranslatorForSelectOptions(): void
+    {
+        $namespace = 'enums.' . TestExampleSelectableEnum::class;
+        $this->laravelTranslator
+            ->addLine($namespace . '.Active', 'Aktivní', 'cs')
+            ->addLine($namespace . '.Inactive', 'Neaktivní', 'cs');
 
-    expect($this->laravelTranslator->requestedLocales)->toBe([null]);
-});
+        self::assertSame(
+            [
+                'Active' => 'Aktivní',
+                'Inactive' => 'Neaktivní',
+                'Pending' => 'Pending',
+            ],
+            TestExampleSelectableEnum::selectOptions('cs'),
+        );
+        self::assertSame(['cs', 'cs', 'cs'], $this->laravelTranslator->requestedLocales);
+    }
 
-// Current behaviour: the output is not escaped (see #9)
-it('renders html without escaping', function () {
-    $this->laravelTranslator->addLine(
-        'enums.' . TestExampleEnum::class . '.InProgress',
-        '<b>Tom & Jerry</b>',
-    );
+    #[Test]
+    public function rendersTheTranslationAsHtml(): void
+    {
+        self::assertSame('It\'s progressing...', TestExampleTranslatedEnum::InProgress->toHtml());
+    }
 
-    expect(TestExampleEnum::InProgress->toHtml())->toBe('<b>Tom & Jerry</b>');
-});
+    #[Test]
+    public function rendersHtmlInTheDefaultLocale(): void
+    {
+        TestExampleEnum::InProgress->toHtml();
+
+        self::assertSame([null], $this->laravelTranslator->requestedLocales);
+    }
+
+    // Current behaviour: the output is not escaped (see #9)
+    #[Test]
+    public function rendersHtmlWithoutEscaping(): void
+    {
+        $this->laravelTranslator->addLine(
+            'enums.' . TestExampleEnum::class . '.InProgress',
+            '<b>Tom & Jerry</b>',
+        );
+
+        self::assertSame('<b>Tom & Jerry</b>', TestExampleEnum::InProgress->toHtml());
+    }
+}
