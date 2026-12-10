@@ -37,6 +37,6 @@ trait TranslatableEnum
 
     public function toHtml(): string
     {
-        return $this->trans();
+        return e($this->trans());
     }
 }

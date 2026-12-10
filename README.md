@@ -441,13 +441,15 @@ enum Status: string implements Htmlable
 {{ Status::InProgress }}
 
 // Equivalent to:
-{{ Status::InProgress->toHtml() }}
+{!! Status::InProgress->toHtml() !!}
 
-// Which calls:
+// Which outputs the escaped label, same as:
 {{ Status::InProgress->trans() }}
 ```
 
 This allows seamless integration with Blade without explicit method calls.
+
+`toHtml()` returns the translated label **HTML-escaped** with Laravel's `e()` helper, so labels containing `&`, `<`, `>` or quotes are rendered as text, never as HTML (e.g. `Tom & Jerry` becomes `Tom &amp; Jerry`). Blade's `{{ }}` does not escape `Htmlable` values again, so the label is escaped exactly once. Use `trans()` when you need the raw, unescaped label.
 
 ---
 
@@ -628,11 +630,15 @@ MyEnum::selectOptions();
 
 #### `toHtml(): string`
 
-Returns the translated string. Called automatically by Blade when enum implements `Htmlable`.
+Returns the translated string, HTML-escaped with Laravel's `e()` helper. Called automatically by Blade when enum implements `Htmlable`.
 
 ```php
 MyEnum::Case->toHtml();
 // Returns: "Translated Label"
+
+// Label "Tom & Jerry"
+MyEnum::Case->toHtml();
+// Returns: "Tom &amp; Jerry"
 ```
 
 ### Attributes

@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 use Tests\Examples\TestExampleBackedEnum;
 use Tests\Examples\TestExampleEdgeCasesEnum;
 use Tests\Examples\TestExampleEnum;
+use Tests\Examples\TestExampleHtmlableEnum;
 use Tests\Examples\TestExampleSelectableBackedEnum;
 use Tests\Examples\TestExampleSelectableEnum;
 use Tests\Examples\TestExampleSelectableIntBackedEnum;
@@ -190,7 +191,7 @@ final class TranslatableEnumTest extends TestCase
     #[TestDox('toHtml() returns translated label')]
     public function testToHtmlReturnsTranslatedLabel(): void
     {
-        self::assertSame('It\'s progressing...', TestExampleTranslatedEnum::InProgress->toHtml());
+        self::assertSame('It&#039;s progressing...', TestExampleTranslatedEnum::InProgress->toHtml());
     }
 
     #[TestDox('toHtml() uses default locale')]
@@ -201,14 +202,39 @@ final class TranslatableEnumTest extends TestCase
         self::assertSame([null], $this->laravelTranslator->requestedLocales);
     }
 
-    #[TestDox('toHtml() does not escape label (current behaviour, see #9)')]
-    public function testToHtmlDoesNotEscapeLabel(): void
+    #[TestDox('toHtml() escapes label')]
+    public function testToHtmlEscapesLabel(): void
     {
         $this->laravelTranslator->addLine(
             'enums.' . TestExampleEnum::class . '.InProgress',
+            '<b>Tom & Jerry</b> "quoted" \'single\'',
+        );
+
+        self::assertSame(
+            '&lt;b&gt;Tom &amp; Jerry&lt;/b&gt; &quot;quoted&quot; &#039;single&#039;',
+            TestExampleEnum::InProgress->toHtml(),
+        );
+    }
+
+    #[TestDox('toHtml() escapes already encoded entities in label again')]
+    public function testToHtmlEscapesAlreadyEncodedEntitiesInLabelAgain(): void
+    {
+        $this->laravelTranslator->addLine(
+            'enums.' . TestExampleEnum::class . '.InProgress',
+            'Tom &amp; Jerry',
+        );
+
+        self::assertSame('Tom &amp;amp; Jerry', TestExampleEnum::InProgress->toHtml());
+    }
+
+    #[TestDox('e() escapes label of Htmlable enum exactly once')]
+    public function testEEscapesLabelOfHtmlableEnumExactlyOnce(): void
+    {
+        $this->laravelTranslator->addLine(
+            'enums.' . TestExampleHtmlableEnum::class . '.InProgress',
             '<b>Tom & Jerry</b>',
         );
 
-        self::assertSame('<b>Tom & Jerry</b>', TestExampleEnum::InProgress->toHtml());
+        self::assertSame('&lt;b&gt;Tom &amp; Jerry&lt;/b&gt;', e(TestExampleHtmlableEnum::InProgress));
     }
 }
