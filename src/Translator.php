@@ -103,14 +103,14 @@ class Translator implements TranslatorInterface
 
         // Uppercase words are acronyms and keep their case
         if (strtoupper($value) === $value) {
-            $value = trim($value);
+            $value = trim($this->collapseSpaces($value));
 
             // A value made only of separators would end up as an empty label
             return $value === '' ? $original : $value;
         }
 
         $value = (string) preg_replace('/(?<!^)(?<![A-Z])([A-Z])/', ' $1', $value);
-        $value = trim($value);
+        $value = trim($this->collapseSpaces($value));
         $value = mb_ucfirst($value);
 
         return $value;
@@ -129,6 +129,15 @@ class Translator implements TranslatorInterface
         }
 
         return $laravelTranslator->has($key, $locale, $fallback) === true;
+    }
+
+    /**
+     * Merges spaces from consecutive separators, or from a separator
+     * followed by a camelCase boundary, into a single space.
+     */
+    private function collapseSpaces(string $value): string
+    {
+        return (string) preg_replace('/ {2,}/', ' ', $value);
     }
 
     private function getEnumValue(UnitEnum $enum): string

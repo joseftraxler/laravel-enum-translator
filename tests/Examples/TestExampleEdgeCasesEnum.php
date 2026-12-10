@@ -16,4 +16,7 @@ enum TestExampleEdgeCasesEnum
     case MixedCase_WithUnderscore;
     case Number2WithDigits;
     case STATUS_OPEN;
+    case STATUS__OPEN;
+    case in__progress;
+    case a_B;
 }

@@ -18,4 +18,11 @@ enum TestExampleEdgeCasesBackedEnum: string
     case StatusOpen = 'STATUS_OPEN';
     case StatusOpenDashed = 'STATUS-OPEN';
     case Underscore = '_';
+    case StatusOpenDoubleUnderscore = 'STATUS__OPEN';
+    case StatusOpenUnderscoreDash = 'STATUS_-OPEN';
+    case InProgressDoubleUnderscore = 'in__progress';
+    case InProgressDashUnderscore = 'in-_progress';
+    case LowerUpper = 'a_B';
+    case MixedCaseWithUnderscore = 'mixedCase_WithUnderscore';
+    case DoubleUnderscore = '__';
 }

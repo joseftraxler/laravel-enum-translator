@@ -15,7 +15,7 @@ use Tests\Stubs\FakeTranslator;
 use UnitEnum;
 
 // Documents the current fallback behaviour for unusual enum values.
-// Known deviations from the intended behaviour are tracked in #6 and #7.
+// Known deviations from the intended behaviour are tracked in #6.
 final class EdgeCasesTest extends TestCase
 {
     /**
@@ -43,9 +43,17 @@ final class EdgeCasesTest extends TestCase
             TestExampleEdgeCasesEnum::snake_case_value,
             'Snake case value',
         ];
-        yield "'MixedCase_WithUnderscore' becomes 'Mixed Case  With Underscore' with double space (current behaviour, see #7)" => [
+        yield "'MixedCase_WithUnderscore' becomes 'Mixed Case With Underscore'" => [
             TestExampleEdgeCasesEnum::MixedCase_WithUnderscore,
-            'Mixed Case  With Underscore',
+            'Mixed Case With Underscore',
+        ];
+        yield "'a_B' becomes 'A B'" => [
+            TestExampleEdgeCasesEnum::a_B,
+            'A B',
+        ];
+        yield "'in__progress' becomes 'In progress'" => [
+            TestExampleEdgeCasesEnum::in__progress,
+            'In progress',
         ];
         yield "'Number2WithDigits' becomes 'Number2 With Digits'" => [
             TestExampleEdgeCasesEnum::Number2WithDigits,
@@ -57,6 +65,10 @@ final class EdgeCasesTest extends TestCase
         ];
         yield "'STATUS_OPEN' becomes 'STATUS OPEN'" => [
             TestExampleEdgeCasesEnum::STATUS_OPEN,
+            'STATUS OPEN',
+        ];
+        yield "'STATUS__OPEN' becomes 'STATUS OPEN'" => [
+            TestExampleEdgeCasesEnum::STATUS__OPEN,
             'STATUS OPEN',
         ];
     }
@@ -96,6 +108,22 @@ final class EdgeCasesTest extends TestCase
             TestExampleEdgeCasesBackedEnum::MixedCase_WithUnderscore,
             'Mixed case with underscore',
         ];
+        yield "'mixedCase_WithUnderscore' becomes 'Mixed Case With Underscore'" => [
+            TestExampleEdgeCasesBackedEnum::MixedCaseWithUnderscore,
+            'Mixed Case With Underscore',
+        ];
+        yield "'a_B' becomes 'A B'" => [
+            TestExampleEdgeCasesBackedEnum::LowerUpper,
+            'A B',
+        ];
+        yield "'in__progress' becomes 'In progress'" => [
+            TestExampleEdgeCasesBackedEnum::InProgressDoubleUnderscore,
+            'In progress',
+        ];
+        yield "'in-_progress' becomes 'In progress'" => [
+            TestExampleEdgeCasesBackedEnum::InProgressDashUnderscore,
+            'In progress',
+        ];
         yield "'number_2_with_digits' becomes 'Number 2 with digits'" => [
             TestExampleEdgeCasesBackedEnum::Number2WithDigits,
             'Number 2 with digits',
@@ -112,9 +140,21 @@ final class EdgeCasesTest extends TestCase
             TestExampleEdgeCasesBackedEnum::StatusOpenDashed,
             'STATUS OPEN',
         ];
+        yield "'STATUS__OPEN' becomes 'STATUS OPEN'" => [
+            TestExampleEdgeCasesBackedEnum::StatusOpenDoubleUnderscore,
+            'STATUS OPEN',
+        ];
+        yield "'STATUS_-OPEN' becomes 'STATUS OPEN'" => [
+            TestExampleEdgeCasesBackedEnum::StatusOpenUnderscoreDash,
+            'STATUS OPEN',
+        ];
         yield "'_' stays '_'" => [
             TestExampleEdgeCasesBackedEnum::Underscore,
             '_',
+        ];
+        yield "'__' stays '__'" => [
+            TestExampleEdgeCasesBackedEnum::DoubleUnderscore,
+            '__',
         ];
     }
 
