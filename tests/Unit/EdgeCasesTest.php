@@ -2,33 +2,101 @@
 
 declare(strict_types=1);
 
-use JosefTraxler\LaravelEnumTranslator\Facades\Translator;
+namespace Tests\Unit;
+
+use JosefTraxler\LaravelEnumTranslator\Translator;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 use Tests\Examples\TestExampleBackedEnum;
+use Tests\Examples\TestExampleEdgeCasesBackedEnum;
+use Tests\Examples\TestExampleEdgeCasesEnum;
 use Tests\Examples\TestExampleEnum;
+use Tests\Stubs\FakeTranslator;
+use UnitEnum;
 
-// @group edge-cases
-// Tests that the translator handles unusual enum values correctly
+// Documents the current fallback behaviour for unusual enum values.
+// Known deviations from the intended behaviour are tracked in #4, #6 and #7.
+final class EdgeCasesTest extends TestCase
+{
+    /**
+     * @return iterable<string, array{UnitEnum, string}>
+     */
+    public static function dataFormatsPureEnumNameAsFallbackLabelProvider(): iterable
+    {
+        yield "'XMLParser' stays 'XMLParser' (current behaviour, see #6)" => [
+            TestExampleEnum::XMLParser,
+            'XMLParser',
+        ];
+        yield "'Version2Beta' becomes 'Version2 Beta'" => [
+            TestExampleEnum::Version2Beta,
+            'Version2 Beta',
+        ];
+        yield "'ConsecutiveUPPERCASE' becomes 'Consecutive UPPERCASE'" => [
+            TestExampleEdgeCasesEnum::ConsecutiveUPPERCASE,
+            'Consecutive UPPERCASE',
+        ];
+        yield "'camelCaseValue' becomes 'Camel Case Value'" => [
+            TestExampleEdgeCasesEnum::camelCaseValue,
+            'Camel Case Value',
+        ];
+        yield "'snake_case_value' becomes 'Snake case value'" => [
+            TestExampleEdgeCasesEnum::snake_case_value,
+            'Snake case value',
+        ];
+        yield "'MixedCase_WithUnderscore' becomes 'Mixed Case  With Underscore' with double space (current behaviour, see #7)" => [
+            TestExampleEdgeCasesEnum::MixedCase_WithUnderscore,
+            'Mixed Case  With Underscore',
+        ];
+        yield "'Number2WithDigits' becomes 'Number2 With Digits'" => [
+            TestExampleEdgeCasesEnum::Number2WithDigits,
+            'Number2 With Digits',
+        ];
+    }
 
-it('keeps consecutive uppercase letters unchanged')
-    ->expect(fn () => Translator::trans(TestExampleEnum::XMLParser))
-    ->toBe('XMLParser');
+    #[DataProvider('dataFormatsPureEnumNameAsFallbackLabelProvider')]
+    public function testFormatsPureEnumNameAsFallbackLabel(UnitEnum $enum, string $expected): void
+    {
+        self::assertSame($expected, (new Translator(new FakeTranslator()))->trans($enum));
+    }
 
-it('keeps consecutive uppercase letters unchanged for backed enums')
-    ->expect(fn () => Translator::trans(TestExampleBackedEnum::XMLParser))
-    ->toBe('XML parser');
+    /**
+     * @return iterable<string, array{UnitEnum, string}>
+     */
+    public static function dataFormatsBackedEnumValueAsFallbackLabelProvider(): iterable
+    {
+        yield "'XML_parser' becomes 'XML parser'" => [
+            TestExampleBackedEnum::XMLParser,
+            'XML parser',
+        ];
+        yield "'version2_beta' becomes 'Version2 beta'" => [
+            TestExampleBackedEnum::Version2Beta,
+            'Version2 beta',
+        ];
+        yield "'CONSECUTIVE_UPPERCASE' stays 'CONSECUTIVE_UPPERCASE' (current behaviour, see #4)" => [
+            TestExampleEdgeCasesBackedEnum::ConsecutiveUPPERCASE,
+            'CONSECUTIVE_UPPERCASE',
+        ];
+        yield "'camel_case_value' becomes 'Camel case value'" => [
+            TestExampleEdgeCasesBackedEnum::camelCaseValue,
+            'Camel case value',
+        ];
+        yield "'snake_case_value' becomes 'Snake case value'" => [
+            TestExampleEdgeCasesBackedEnum::snake_case_value,
+            'Snake case value',
+        ];
+        yield "'mixed_case_with_underscore' becomes 'Mixed case with underscore'" => [
+            TestExampleEdgeCasesBackedEnum::MixedCase_WithUnderscore,
+            'Mixed case with underscore',
+        ];
+        yield "'number_2_with_digits' becomes 'Number 2 with digits'" => [
+            TestExampleEdgeCasesBackedEnum::Number2WithDigits,
+            'Number 2 with digits',
+        ];
+    }
 
-it('handles underscores in backed enum values')
-    ->expect(fn () => Translator::trans(TestExampleBackedEnum::Version2Beta))
-    ->toBe('Version2 beta');
-
-it('handles numbers mixed with text in unit enums')
-    ->expect(fn () => Translator::trans(TestExampleEnum::Version2Beta))
-    ->toBe('Version2 Beta');
-
-it('trait trans method works with edge cases')
-    ->expect(fn () => TestExampleEnum::XMLParser->trans())
-    ->toBe('XMLParser');
-
-it('backed enum trait trans method works with edge cases')
-    ->expect(fn () => TestExampleBackedEnum::Version2Beta->trans())
-    ->toBe('Version2 beta');
+    #[DataProvider('dataFormatsBackedEnumValueAsFallbackLabelProvider')]
+    public function testFormatsBackedEnumValueAsFallbackLabel(UnitEnum $enum, string $expected): void
+    {
+        self::assertSame($expected, (new Translator(new FakeTranslator()))->trans($enum));
+    }
+}

@@ -23,7 +23,7 @@ jobs:
 
     tests:
         if: "!contains(github.event.head_commit.message, '[skip ci]')"
-        uses: joseftraxler/.github/.github/workflows/pest.yml@main
+        uses: joseftraxler/.github/.github/workflows/phpunit.yml@main
 
     release:
         if: github.event_name == 'push'

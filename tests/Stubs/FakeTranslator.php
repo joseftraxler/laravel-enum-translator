@@ -8,42 +8,60 @@ use Illuminate\Contracts\Translation\Translator;
 
 final class FakeTranslator implements Translator
 {
-    /** @var array<string, string> */
+    /** @var array<string, array<string, mixed>> */
     private array $lines = [];
 
-    public function addLine(string $key, string $value): self
+    /** @var list<string|null> */
+    public array $requestedLocales = [];
+
+    public function __construct(
+        private string $locale = 'en',
+    ) {
+    }
+
+    public function addLine(string $key, mixed $value, ?string $locale = null): self
     {
-        $this->lines[$key] = $value;
+        $this->lines[$locale ?? $this->locale][$key] = $value;
         return $this;
     }
 
     /**
      * @param string $key
      * @param array<string,string> $replace
+     * @param string|null $locale
      *
-     * @return string
+     * @return mixed
      */
     public function get($key, array $replace = [], $locale = null)
     {
-        return $this->lines[$key] ?? $key;
+        $this->requestedLocales[] = $locale;
+
+        return $this->lines[$locale ?? $this->locale][$key] ?? $key;
     }
 
     /**
+     * @param string $key
      * @param int $number
      * @param array<string,string> $replace
+     * @param string|null $locale
      */
     public function choice($key, $number, array $replace = [], $locale = null)
     {
-        return $this->get($key);
+        $line = $this->get($key, $replace, $locale);
+
+        return is_string($line) ? $line : $key;
     }
 
     public function getLocale()
     {
-        return \Illuminate\Support\Facades\App::getLocale();
+        return $this->locale;
     }
 
+    /**
+     * @param string $locale
+     */
     public function setLocale($locale)
     {
-        \Illuminate\Support\Facades\App::setLocale($locale);
+        $this->locale = $locale;
     }
 }
