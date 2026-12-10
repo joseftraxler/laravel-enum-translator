@@ -218,6 +218,21 @@ enum Status: string
 // Looks for translation in: app.statuses.pending
 ```
 
+#### Values Containing a Dot
+
+Laravel reads every dot in a translation key as a nesting level, so a value such as `users.view` cannot be reached through the full key `enums.{EnumClass}.users.view`. The package therefore looks such a value up as a key of the namespace array, so the usual file format works:
+
+```php
+// resources/lang/en/enums.php
+return [
+    \App\Enums\Permission::class => [
+        'users.view' => 'Can view users',
+    ],
+];
+```
+
+The current locale is tried first, then the fallback locale. JSON translations (`lang/en.json`) with the full key `enums.{EnumClass}.users.view` keep working and take precedence, just like for any other value.
+
 **When to use:** When you need multi-language support or dynamic translations that can be managed through language files.
 
 ---
@@ -542,6 +557,8 @@ This is done automatically — no configuration needed!
 2. **Language file exists?** → Check `resources/lang/{locale}/enums.php`
 3. **Correct translation key?** → Default is `enums.{EnumClass}.{value or name}`
 4. **Fallback active?** → Human-readable conversion should apply
+
+Enum values containing a dot (e.g. `users.view`) are supported, see [Values Containing a Dot](#values-containing-a-dot).
 
 ### Custom Namespace Not Working?
 

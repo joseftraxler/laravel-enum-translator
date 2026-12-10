@@ -10,6 +10,7 @@ use PHPUnit\Framework\TestCase;
 use Tests\Examples\TestExampleBackedEnum;
 use Tests\Examples\TestExampleCustomNamespaceBackedEnum;
 use Tests\Examples\TestExampleCustomNamespaceEnum;
+use Tests\Examples\TestExampleDottedBackedEnum;
 use Tests\Examples\TestExampleEnum;
 use Tests\Examples\TestExampleSelectableIntBackedEnum;
 use Tests\Examples\TestExampleSimpleBackedEnum;
@@ -172,6 +173,18 @@ final class TranslatorTest extends TestCase
         );
 
         self::assertSame('In Progress', $this->translator->trans(TestExampleEnum::InProgress));
+    }
+
+    #[TestDox('Looks up value with dot in namespace array of translator without fallback locale')]
+    public function testLooksUpValueWithDotInNamespaceArrayOfTranslatorWithoutFallbackLocale(): void
+    {
+        $this->laravelTranslator->addLine(
+            'enums.' . TestExampleDottedBackedEnum::class,
+            ['users.view' => 'Can view users'],
+        );
+
+        self::assertSame('Can view users', $this->translator->trans(TestExampleDottedBackedEnum::UsersView));
+        self::assertSame([null, null], $this->laravelTranslator->requestedLocales);
     }
 
     #[TestDox('Passes null locale to Laravel translator by default')]

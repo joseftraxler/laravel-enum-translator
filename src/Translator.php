@@ -45,15 +45,21 @@ class Translator implements TranslatorInterface
             ? $attributes[0]->newInstance()->path
             : 'enums.' . $enum::class;
 
-        $key = rtrim($namespace, '.') . '.' . $this->getEnumValue($enum);
+        $namespace = rtrim($namespace, '.');
+        $value = $this->getEnumValue($enum);
+        $key = $namespace . '.' . $value;
 
         $candidate = $this->laravelTranslator->get($key, locale: $locale);
 
-        if ($candidate === $key || ! is_string($candidate)) {
-            return null;
+        if ($candidate !== $key && is_string($candidate)) {
+            return $candidate;
         }
 
-        return $candidate;
+        if (str_contains($value, '.')) {
+            return $this->transDottedValue($namespace, $value, $locale);
+        }
+
+        return null;
     }
 
     public function humanReadableValue(UnitEnum $enum): string
@@ -70,6 +76,37 @@ class Translator implements TranslatorInterface
         $value = mb_ucfirst($value);
 
         return $value;
+    }
+
+    /**
+     * Laravel reads every dot in a key as a nesting level, so a value such as
+     * 'users.view' is looked up as the value key of the namespace array instead.
+     * The fallback locale is tried explicitly, because the namespace array of the
+     * current locale is returned even when it lacks the value.
+     */
+    private function transDottedValue(string $namespace, string $value, ?string $locale): ?string
+    {
+        $laravelTranslator = $this->laravelTranslator;
+        $locales = [$locale];
+
+        if (method_exists($laravelTranslator, 'getFallback')) {
+            $fallback = $laravelTranslator->getFallback();
+
+            if (is_string($fallback) && $fallback !== ($locale ?? $laravelTranslator->getLocale())) {
+                $locales[] = $fallback;
+            }
+        }
+
+        foreach ($locales as $candidateLocale) {
+            $translations = $laravelTranslator->get($namespace, locale: $candidateLocale);
+            $candidate = is_array($translations) ? ($translations[$value] ?? null) : null;
+
+            if (is_string($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return null;
     }
 
     private function getEnumValue(UnitEnum $enum): string
