@@ -109,7 +109,14 @@ class Translator implements TranslatorInterface
             return $value === '' ? $original : $value;
         }
 
-        $value = (string) preg_replace('/(?<!^)(?<![A-Z])([A-Z])/', ' $1', $value);
+        // Splits before an uppercase letter that does not follow another one,
+        // and before the last letter of an acronym followed by a word (XMLParser),
+        // unless that letter only forms the plural of the acronym (UserIDs)
+        $value = (string) preg_replace(
+            '/(?<!^)(?<![A-Z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])(?![A-Z]s(?![a-z]))/',
+            ' ',
+            $value,
+        );
         $value = trim($this->collapseSpaces($value));
         $value = mb_ucfirst($value);
 

@@ -19,4 +19,21 @@ enum TestExampleEdgeCasesEnum
     case STATUS__OPEN;
     case in__progress;
     case a_B;
+    case HTTPRequest;
+    case getHTTPResponse;
+    case fooBAR_baz;
+    case XMLHttpRequest;
+    case ÚčetníDoklad;
+    case UserIDs;
+    case ListAPIs;
+    case getURLs;
+    case PDFsExport;
+    case UserIDsList;
+    case HTTPs;
+    case ATest;
+    case IOError;
+    case HTTP2Request;
+    case S3Bucket;
+    case XMLSchema;
+    case APISettings;
 }

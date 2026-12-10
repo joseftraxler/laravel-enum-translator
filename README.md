@@ -252,13 +252,14 @@ enum Status: string
 }
 
 echo Status::InProgress->trans();   // "In progress"
-echo Status::MyValue->trans();      // "My value"
+echo Status::MyValue->trans();      // "My Value"
 echo Status::STATUS_OPEN->trans();  // "STATUS OPEN" (keeps acronyms)
 ```
 
 **Conversion rules:**
 - Underscores and dashes → spaces (consecutive ones become a single space)
-- camelCase → words with spaces
+- camelCase → words with spaces, keeping their case (`camelCaseValue` → "Camel Case Value")
+- Acronyms are split from the following word (`XMLParser` → "XML Parser", `getHTTPResponse` → "Get HTTP Response"), keeping a plural `s` (`UserIDs` → "User IDs")
 - UPPERCASE words → kept uppercase (for acronyms)
 - First letter → uppercase
 
