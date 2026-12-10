@@ -15,7 +15,7 @@ use Tests\Stubs\FakeTranslator;
 use UnitEnum;
 
 // Documents the current fallback behaviour for unusual enum values.
-// Known deviations from the intended behaviour are tracked in #4, #6 and #7.
+// Known deviations from the intended behaviour are tracked in #6 and #7.
 final class EdgeCasesTest extends TestCase
 {
     /**
@@ -51,6 +51,14 @@ final class EdgeCasesTest extends TestCase
             TestExampleEdgeCasesEnum::Number2WithDigits,
             'Number2 With Digits',
         ];
+        yield "'PDF' stays 'PDF'" => [
+            TestExampleEnum::PDF,
+            'PDF',
+        ];
+        yield "'STATUS_OPEN' becomes 'STATUS OPEN'" => [
+            TestExampleEdgeCasesEnum::STATUS_OPEN,
+            'STATUS OPEN',
+        ];
     }
 
     #[DataProvider('dataFormatsPureEnumNameAsFallbackLabelProvider')]
@@ -72,9 +80,9 @@ final class EdgeCasesTest extends TestCase
             TestExampleBackedEnum::Version2Beta,
             'Version2 beta',
         ];
-        yield "'CONSECUTIVE_UPPERCASE' stays 'CONSECUTIVE_UPPERCASE' (current behaviour, see #4)" => [
+        yield "'CONSECUTIVE_UPPERCASE' becomes 'CONSECUTIVE UPPERCASE'" => [
             TestExampleEdgeCasesBackedEnum::ConsecutiveUPPERCASE,
-            'CONSECUTIVE_UPPERCASE',
+            'CONSECUTIVE UPPERCASE',
         ];
         yield "'camel_case_value' becomes 'Camel case value'" => [
             TestExampleEdgeCasesBackedEnum::camelCaseValue,
@@ -91,6 +99,22 @@ final class EdgeCasesTest extends TestCase
         yield "'number_2_with_digits' becomes 'Number 2 with digits'" => [
             TestExampleEdgeCasesBackedEnum::Number2WithDigits,
             'Number 2 with digits',
+        ];
+        yield "'USA' stays 'USA'" => [
+            TestExampleBackedEnum::USA,
+            'USA',
+        ];
+        yield "'STATUS_OPEN' becomes 'STATUS OPEN'" => [
+            TestExampleEdgeCasesBackedEnum::StatusOpen,
+            'STATUS OPEN',
+        ];
+        yield "'STATUS-OPEN' becomes 'STATUS OPEN'" => [
+            TestExampleEdgeCasesBackedEnum::StatusOpenDashed,
+            'STATUS OPEN',
+        ];
+        yield "'_' stays '_'" => [
+            TestExampleEdgeCasesBackedEnum::Underscore,
+            '_',
         ];
     }
 

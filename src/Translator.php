@@ -98,13 +98,17 @@ class Translator implements TranslatorInterface
 
     public function humanReadableValue(UnitEnum $enum): string
     {
-        $value = $this->getEnumValue($enum);
+        $original = $this->getEnumValue($enum);
+        $value = str_replace(['_', '-'], ' ', $original);
 
+        // Uppercase words are acronyms and keep their case
         if (strtoupper($value) === $value) {
-            return $value;
+            $value = trim($value);
+
+            // A value made only of separators would end up as an empty label
+            return $value === '' ? $original : $value;
         }
 
-        $value = str_replace(['_', '-'], ' ', $value);
         $value = (string) preg_replace('/(?<!^)(?<![A-Z])([A-Z])/', ' $1', $value);
         $value = trim($value);
         $value = mb_ucfirst($value);
