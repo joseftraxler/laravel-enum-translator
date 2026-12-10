@@ -259,7 +259,7 @@ echo Status::STATUS_OPEN->trans();  // "STATUS OPEN" (keeps acronyms)
 **Conversion rules:**
 - Underscores and dashes → spaces
 - camelCase → words with spaces
-- UPPERCASE → kept as-is (for acronyms)
+- UPPERCASE words → kept uppercase (for acronyms)
 - First letter → uppercase
 
 **When to use:** Perfect for development or quick prototypes where translations aren't critical.

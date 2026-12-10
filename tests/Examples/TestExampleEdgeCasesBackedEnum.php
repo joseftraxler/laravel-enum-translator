@@ -15,4 +15,7 @@ enum TestExampleEdgeCasesBackedEnum: string
     case snake_case_value = 'snake_case_value';
     case MixedCase_WithUnderscore = 'mixed_case_with_underscore';
     case Number2WithDigits = 'number_2_with_digits';
+    case StatusOpen = 'STATUS_OPEN';
+    case StatusOpenDashed = 'STATUS-OPEN';
+    case Underscore = '_';
 }

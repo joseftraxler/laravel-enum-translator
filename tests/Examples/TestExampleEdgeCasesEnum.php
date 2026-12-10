@@ -15,4 +15,5 @@ enum TestExampleEdgeCasesEnum
     case snake_case_value;
     case MixedCase_WithUnderscore;
     case Number2WithDigits;
+    case STATUS_OPEN;
 }
