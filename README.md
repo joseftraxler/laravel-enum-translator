@@ -220,7 +220,7 @@ enum Status: string
 
 #### Values Containing a Dot
 
-Laravel reads every dot in a translation key as a nesting level, so a value such as `users.view` cannot be reached through the full key `enums.{EnumClass}.users.view`. The package therefore looks such a value up as a key of the namespace array, so the usual file format works:
+Laravel reads every dot in a translation key as a nesting level, so a value such as `users.view` cannot be reached through the full key `enums.{EnumClass}.users.view`. The package therefore looks such a value up only as a flat key of the namespace array:
 
 ```php
 // resources/lang/en/enums.php
@@ -231,7 +231,9 @@ return [
 ];
 ```
 
-The current locale is tried first, then the fallback locale. JSON translations (`lang/en.json`) with the full key `enums.{EnumClass}.users.view` keep working and take precedence, just like for any other value.
+The current locale is tried first, then the fallback locale. The nested format (`'users' => ['view' => …]`) and JSON translations (`lang/en.json`) with the full key `enums.{EnumClass}.users.view` are not used for values containing a dot; values without a dot are not affected.
+
+A missing translation is reported to Laravel's missing key handler (`Lang::handleMissingKeysUsing()`) once, by its full key, just like for any other value. The only exception is a full key that exists in the nested or JSON format: it is ignored for values containing a dot and is not reported either.
 
 **When to use:** When you need multi-language support or dynamic translations that can be managed through language files.
 

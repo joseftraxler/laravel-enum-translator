@@ -184,7 +184,14 @@ final class TranslatorTest extends TestCase
         );
 
         self::assertSame('Can view users', $this->translator->trans(TestExampleDottedBackedEnum::UsersView));
-        self::assertSame([null, null], $this->laravelTranslator->requestedLocales);
+        self::assertSame([null], $this->laravelTranslator->requestedLocales);
+    }
+
+    #[TestDox('Asks translator without fallback locale only for namespace array of missing value with dot')]
+    public function testAsksTranslatorWithoutFallbackLocaleOnlyForNamespaceArrayOfMissingValueWithDot(): void
+    {
+        self::assertSame('Users.view', $this->translator->trans(TestExampleDottedBackedEnum::UsersView));
+        self::assertSame([null], $this->laravelTranslator->requestedLocales);
     }
 
     #[TestDox('Passes null locale to Laravel translator by default')]
