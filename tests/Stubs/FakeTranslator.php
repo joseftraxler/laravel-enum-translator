@@ -36,7 +36,22 @@ final class FakeTranslator implements Translator
     {
         $this->requestedLocales[] = $locale;
 
-        return $this->lines[$locale ?? $this->locale][$key] ?? $key;
+        $lines = $this->lines[$locale ?? $this->locale] ?? [];
+
+        if (array_key_exists($key, $lines)) {
+            return $lines[$key];
+        }
+
+        // Lines below the requested key form its array, like keys of a namespace array
+        $group = [];
+
+        foreach ($lines as $lineKey => $line) {
+            if (str_starts_with($lineKey, $key . '.')) {
+                $group[substr($lineKey, strlen($key) + 1)] = $line;
+            }
+        }
+
+        return $group === [] ? $key : $group;
     }
 
     /**

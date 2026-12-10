@@ -47,14 +47,47 @@ class Translator implements TranslatorInterface
 
         $namespace = rtrim($namespace, '.');
         $value = $this->getEnumValue($enum);
+        $laravelTranslator = $this->laravelTranslator;
 
-        if (str_contains($value, '.')) {
-            return $this->transDottedValue($namespace, $value, $locale);
+        // Translations live in the namespace array with the enum value as a flat key.
+        // Laravel reads every dot in a key as a nesting level, so the full key would miss
+        // values such as 'users.view'; the namespace array is searched instead. Each locale
+        // is tried on its own, because Laravel returns the namespace array of the current
+        // locale even when it lacks the value, which would skip the fallback locale.
+        $locales = [$locale];
+
+        if (method_exists($laravelTranslator, 'getFallback')) {
+            $fallback = $laravelTranslator->getFallback();
+
+            if (is_string($fallback) && $fallback !== ($locale ?? $laravelTranslator->getLocale())) {
+                $locales[] = $fallback;
+            }
         }
 
+        foreach ($locales as $candidateLocale) {
+            // A missing namespace must not reach the missing key handler
+            if ($this->translationExists($namespace, $candidateLocale, fallback: false) === false) {
+                continue;
+            }
+
+            $translations = $laravelTranslator->get($namespace, locale: $candidateLocale);
+            $candidate = is_array($translations) ? ($translations[$value] ?? null) : null;
+
+            if (is_string($candidate)) {
+                return $candidate;
+            }
+        }
+
+        // Reports the missing translation to the missing key handler once, by its full key.
+        // The full key is only requested when it resolves to nothing in any locale, so a nested
+        // or JSON translation is never used and the result can only come from the handler.
         $key = $namespace . '.' . $value;
 
-        $candidate = $this->laravelTranslator->get($key, locale: $locale);
+        if ($this->translationExists($key, $locale, fallback: true) !== false) {
+            return null;
+        }
+
+        $candidate = $laravelTranslator->get($key, locale: $locale);
 
         if ($candidate === $key || ! is_string($candidate)) {
             return null;
@@ -80,61 +113,10 @@ class Translator implements TranslatorInterface
     }
 
     /**
-     * Laravel reads every dot in a key as a nesting level, so a value such as
-     * 'users.view' is only looked up as a flat key of the namespace array.
-     * The fallback locale is tried explicitly, because the namespace array of the
-     * current locale is returned even when it lacks the value.
-     */
-    private function transDottedValue(string $namespace, string $value, ?string $locale): ?string
-    {
-        $laravelTranslator = $this->laravelTranslator;
-        $locales = [$locale];
-
-        if (method_exists($laravelTranslator, 'getFallback')) {
-            $fallback = $laravelTranslator->getFallback();
-
-            if (is_string($fallback) && $fallback !== ($locale ?? $laravelTranslator->getLocale())) {
-                $locales[] = $fallback;
-            }
-        }
-
-        foreach ($locales as $candidateLocale) {
-            // A missing namespace must not reach the missing key handler
-            if ($this->translationExists($namespace, $candidateLocale) === false) {
-                continue;
-            }
-
-            $translations = $laravelTranslator->get($namespace, locale: $candidateLocale);
-            $candidate = is_array($translations) ? ($translations[$value] ?? null) : null;
-
-            if (is_string($candidate)) {
-                return $candidate;
-            }
-        }
-
-        // Reports the missing translation to the missing key handler once, by its full key.
-        // The full key is only requested when it resolves to nothing, so a nested or JSON
-        // translation is never used and the result can only come from the handler.
-        $key = $namespace . '.' . $value;
-
-        if ($this->translationExists($key, $locale) !== false) {
-            return null;
-        }
-
-        $candidate = $laravelTranslator->get($key, locale: $locale);
-
-        if ($candidate === $key || ! is_string($candidate)) {
-            return null;
-        }
-
-        return $candidate;
-    }
-
-    /**
      * Checks a key without triggering the missing key handler,
      * or returns null when the translator cannot check it.
      */
-    private function translationExists(string $key, ?string $locale): ?bool
+    private function translationExists(string $key, ?string $locale, bool $fallback): ?bool
     {
         $laravelTranslator = $this->laravelTranslator;
 
@@ -142,7 +124,7 @@ class Translator implements TranslatorInterface
             return null;
         }
 
-        return $laravelTranslator->has($key, $locale) === true;
+        return $laravelTranslator->has($key, $locale, $fallback) === true;
     }
 
     private function getEnumValue(UnitEnum $enum): string

@@ -175,8 +175,8 @@ final class TranslatorTest extends TestCase
         self::assertSame('In Progress', $this->translator->trans(TestExampleEnum::InProgress));
     }
 
-    #[TestDox('Looks up value with dot in namespace array of translator without fallback locale')]
-    public function testLooksUpValueWithDotInNamespaceArrayOfTranslatorWithoutFallbackLocale(): void
+    #[TestDox('Looks up value with dot in namespace array of translator without has() and getFallback()')]
+    public function testLooksUpValueWithDotInNamespaceArrayOfTranslatorWithoutHasAndGetFallback(): void
     {
         $this->laravelTranslator->addLine(
             'enums.' . TestExampleDottedBackedEnum::class,
@@ -187,10 +187,10 @@ final class TranslatorTest extends TestCase
         self::assertSame([null], $this->laravelTranslator->requestedLocales);
     }
 
-    #[TestDox('Asks translator without fallback locale only for namespace array of missing value with dot')]
-    public function testAsksTranslatorWithoutFallbackLocaleOnlyForNamespaceArrayOfMissingValueWithDot(): void
+    #[TestDox('Asks translator without has() and getFallback() only for namespace array of missing value')]
+    public function testAsksTranslatorWithoutHasAndGetFallbackOnlyForNamespaceArrayOfMissingValue(): void
     {
-        self::assertSame('Users.view', $this->translator->trans(TestExampleDottedBackedEnum::UsersView));
+        self::assertSame('In Progress', $this->translator->trans(TestExampleEnum::InProgress));
         self::assertSame([null], $this->laravelTranslator->requestedLocales);
     }
 

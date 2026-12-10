@@ -218,9 +218,9 @@ enum Status: string
 // Looks for translation in: app.statuses.pending
 ```
 
-#### Values Containing a Dot
+#### Translation Lookup
 
-Laravel reads every dot in a translation key as a nesting level, so a value such as `users.view` cannot be reached through the full key `enums.{EnumClass}.users.view`. The package therefore looks such a value up only as a flat key of the namespace array:
+The translation is looked up as a key of the namespace array (`enums.{EnumClass}` by default), first in the current locale, then in the fallback locale. Values containing a dot, such as `users.view`, work the same way:
 
 ```php
 // resources/lang/en/enums.php
@@ -231,9 +231,7 @@ return [
 ];
 ```
 
-The current locale is tried first, then the fallback locale. The nested format (`'users' => ['view' => …]`) and JSON translations (`lang/en.json`) with the full key `enums.{EnumClass}.users.view` are not used for values containing a dot; values without a dot are not affected.
-
-A missing translation is reported to Laravel's missing key handler (`Lang::handleMissingKeysUsing()`) once, by its full key, just like for any other value. The only exception is a full key that exists in the nested or JSON format: it is ignored for values containing a dot and is not reported either.
+Nested formats (`'users' => ['view' => …]`) and JSON translations (`lang/en.json`) with the full key `enums.{EnumClass}.{value}` are not used. A missing translation is reported to Laravel's missing key handler (`Lang::handleMissingKeysUsing()`) once, by its full key, unless that key exists in one of these unused formats.
 
 **When to use:** When you need multi-language support or dynamic translations that can be managed through language files.
 
@@ -510,7 +508,8 @@ Enum::Case->trans()
 1. Check for #[Trans()] attribute
     ↓ (found: return label)
     ↓ (not found: continue)
-2. Check Laravel translator
+2. Check namespace array in Laravel translator
+   (current locale, then fallback locale)
     ↓ (found: return translation)
     ↓ (not found: continue)
 3. Apply human-readable fallback
@@ -560,7 +559,7 @@ This is done automatically — no configuration needed!
 3. **Correct translation key?** → Default is `enums.{EnumClass}.{value or name}`
 4. **Fallback active?** → Human-readable conversion should apply
 
-Enum values containing a dot (e.g. `users.view`) are supported, see [Values Containing a Dot](#values-containing-a-dot).
+The value must be a key of the namespace array; nested formats and JSON translations are not used, see [Translation Lookup](#translation-lookup).
 
 ### Custom Namespace Not Working?
 

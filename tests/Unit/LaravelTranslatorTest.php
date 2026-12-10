@@ -12,11 +12,10 @@ use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 use Tests\Examples\TestExampleCustomNamespaceDottedBackedEnum;
 use Tests\Examples\TestExampleDottedBackedEnum;
-use Tests\Examples\TestExampleSimpleBackedEnum;
 use UnitEnum;
 
 // Runs against the real Laravel translator, because its dot semantics,
-// per-key fallback locale and JSON lookup cannot be faked faithfully.
+// per-key fallback locale and missing key handler cannot be faked faithfully.
 final class LaravelTranslatorTest extends TestCase
 {
     private ArrayLoader $loader;
@@ -35,87 +34,139 @@ final class LaravelTranslatorTest extends TestCase
         $this->translator = new Translator($this->laravelTranslator);
     }
 
-    public function testTranslatesValueWithoutDot(): void
+    /**
+     * @return iterable<string, array{UnitEnum, string}>
+     */
+    public static function dataTranslatesValueFromNamespaceArrayProvider(): iterable
     {
-        $this->addEnumsGroup('cs', [TestExampleDottedBackedEnum::class => ['pending' => 'Čeká']]);
-
-        self::assertSame('Čeká', $this->translator->trans(TestExampleDottedBackedEnum::Pending));
+        yield 'value without dot' => [TestExampleDottedBackedEnum::Pending, 'Čeká'];
+        yield 'value with dot' => [TestExampleDottedBackedEnum::UsersView, 'Vidí uživatele'];
     }
 
-    #[TestDox('Uses fallback locale for value without dot missing in current locale')]
-    public function testUsesFallbackLocaleForValueWithoutDotMissingInCurrentLocale(): void
+    #[DataProvider('dataTranslatesValueFromNamespaceArrayProvider')]
+    public function testTranslatesValueFromNamespaceArray(UnitEnum $enum, string $expected): void
     {
-        $this->addEnumsGroup('cs', [TestExampleDottedBackedEnum::class => ['users.view' => 'Vidí uživatele']]);
-        $this->addEnumsGroup('en', [TestExampleDottedBackedEnum::class => ['pending' => 'Pending']]);
+        $this->addEnumsGroup('cs', [
+            TestExampleDottedBackedEnum::class => ['pending' => 'Čeká', 'users.view' => 'Vidí uživatele'],
+        ]);
 
-        self::assertSame('Pending', $this->translator->trans(TestExampleDottedBackedEnum::Pending));
+        self::assertSame($expected, $this->translator->trans($enum));
     }
 
-    #[TestDox('Uses JSON translation for value without dot')]
-    public function testUsesJsonTranslationForValueWithoutDot(): void
+    /**
+     * @return iterable<string, array{UnitEnum, string}>
+     */
+    public static function dataTranslatesValueInGivenLocaleProvider(): iterable
     {
-        $this->addJson('cs', ['enums.' . TestExampleDottedBackedEnum::class . '.pending' => 'Čeká (JSON)']);
-
-        self::assertSame('Čeká (JSON)', $this->translator->trans(TestExampleDottedBackedEnum::Pending));
+        yield 'value without dot' => [TestExampleDottedBackedEnum::Pending, 'Pending'];
+        yield 'value with dot' => [TestExampleDottedBackedEnum::UsersView, 'Can view users'];
     }
 
-    #[TestDox('Translates value without dot in dotted translator namespace')]
-    public function testTranslatesValueWithoutDotInDottedTranslatorNamespace(): void
+    #[DataProvider('dataTranslatesValueInGivenLocaleProvider')]
+    public function testTranslatesValueInGivenLocale(UnitEnum $enum, string $expected): void
     {
-        $this->addGroup('cs', 'tests', ['enums' => ['permissions' => ['pending' => 'Čeká']]]);
+        $this->addEnumsGroup('cs', [
+            TestExampleDottedBackedEnum::class => ['pending' => 'Čeká', 'users.view' => 'Vidí uživatele'],
+        ]);
+        $this->addEnumsGroup('en', [
+            TestExampleDottedBackedEnum::class => ['pending' => 'Pending', 'users.view' => 'Can view users'],
+        ]);
 
-        self::assertSame('Čeká', $this->translator->trans(TestExampleCustomNamespaceDottedBackedEnum::Pending));
+        self::assertSame($expected, $this->translator->trans($enum, 'en'));
     }
 
-    public function testTranslatesValueWithDot(): void
+    /**
+     * @return iterable<string, array{UnitEnum, string}>
+     */
+    public static function dataUsesFallbackLocaleForValueMissingInCurrentLocaleProvider(): iterable
     {
-        $this->addEnumsGroup('cs', [TestExampleDottedBackedEnum::class => ['users.view' => 'Vidí uživatele']]);
-
-        self::assertSame('Vidí uživatele', $this->translator->trans(TestExampleDottedBackedEnum::UsersView));
+        yield 'value without dot' => [TestExampleDottedBackedEnum::Pending, 'Pending'];
+        yield 'value with dot' => [TestExampleDottedBackedEnum::UsersView, 'Can view users'];
     }
 
-    public function testTranslatesValueWithDotInGivenLocale(): void
+    #[DataProvider('dataUsesFallbackLocaleForValueMissingInCurrentLocaleProvider')]
+    public function testUsesFallbackLocaleForValueMissingInCurrentLocale(UnitEnum $enum, string $expected): void
     {
-        $this->addEnumsGroup('cs', [TestExampleDottedBackedEnum::class => ['users.view' => 'Vidí uživatele']]);
-        $this->addEnumsGroup('en', [TestExampleDottedBackedEnum::class => ['users.view' => 'Can view users']]);
+        $this->addEnumsGroup('cs', [TestExampleDottedBackedEnum::class => ['users.edit' => 'Upravuje uživatele']]);
+        $this->addEnumsGroup('en', [
+            TestExampleDottedBackedEnum::class => ['pending' => 'Pending', 'users.view' => 'Can view users'],
+        ]);
 
-        self::assertSame('Can view users', $this->translator->trans(TestExampleDottedBackedEnum::UsersView, 'en'));
+        self::assertSame($expected, $this->translator->trans($enum));
     }
 
-    #[TestDox('Uses fallback locale for value with dot missing in current locale')]
-    public function testUsesFallbackLocaleForValueWithDotMissingInCurrentLocale(): void
+    /**
+     * @return iterable<string, array{UnitEnum, string}>
+     */
+    public static function dataUsesFallbackLocaleWhenCurrentLocaleHasNoTranslationFileProvider(): iterable
     {
-        $this->addEnumsGroup('cs', [TestExampleDottedBackedEnum::class => ['users.view' => 'Vidí uživatele']]);
+        yield 'value without dot' => [TestExampleDottedBackedEnum::Pending, 'Pending'];
+        yield 'value with dot' => [TestExampleDottedBackedEnum::UsersView, 'Can view users'];
+    }
+
+    #[DataProvider('dataUsesFallbackLocaleWhenCurrentLocaleHasNoTranslationFileProvider')]
+    public function testUsesFallbackLocaleWhenCurrentLocaleHasNoTranslationFile(UnitEnum $enum, string $expected): void
+    {
+        $this->addEnumsGroup('en', [
+            TestExampleDottedBackedEnum::class => ['pending' => 'Pending', 'users.view' => 'Can view users'],
+        ]);
+
+        self::assertSame($expected, $this->translator->trans($enum));
+    }
+
+    /**
+     * @return iterable<string, array{UnitEnum, string}>
+     */
+    public static function dataTranslatesValueInDottedTranslatorNamespaceProvider(): iterable
+    {
+        yield 'value without dot' => [TestExampleCustomNamespaceDottedBackedEnum::Pending, 'Čeká'];
+        yield 'value with dot' => [TestExampleCustomNamespaceDottedBackedEnum::UsersView, 'Vidí uživatele'];
+    }
+
+    #[DataProvider('dataTranslatesValueInDottedTranslatorNamespaceProvider')]
+    public function testTranslatesValueInDottedTranslatorNamespace(UnitEnum $enum, string $expected): void
+    {
+        $this->addGroup('cs', 'tests', [
+            'enums' => ['permissions' => ['pending' => 'Čeká', 'users.view' => 'Vidí uživatele']],
+        ]);
+
+        self::assertSame($expected, $this->translator->trans($enum));
+    }
+
+    /**
+     * @return iterable<string, array{UnitEnum, string}>
+     */
+    public static function dataUsesFallbackLabelForValueMissingInAllLocalesProvider(): iterable
+    {
+        yield 'value without dot' => [TestExampleDottedBackedEnum::Pending, 'Pending'];
+        yield 'value with dot' => [TestExampleDottedBackedEnum::UsersView, 'Users.view'];
+    }
+
+    #[DataProvider('dataUsesFallbackLabelForValueMissingInAllLocalesProvider')]
+    public function testUsesFallbackLabelForValueMissingInAllLocales(UnitEnum $enum, string $expected): void
+    {
+        $this->addEnumsGroup('cs', [TestExampleDottedBackedEnum::class => ['users.edit' => 'Upravuje uživatele']]);
         $this->addEnumsGroup('en', [TestExampleDottedBackedEnum::class => ['users.edit' => 'Can edit users']]);
 
-        self::assertSame('Can edit users', $this->translator->trans(TestExampleDottedBackedEnum::UsersEdit));
+        self::assertSame($expected, $this->translator->trans($enum));
     }
 
-    #[TestDox('Uses fallback locale for value with dot when current locale has no translation file')]
-    public function testUsesFallbackLocaleForValueWithDotWithoutCurrentLocaleFile(): void
+    /**
+     * @return iterable<string, array{UnitEnum, string, string}>
+     */
+    public static function dataIgnoresJsonTranslationWithFullKeyProvider(): iterable
     {
-        $this->addEnumsGroup('en', [TestExampleDottedBackedEnum::class => ['users.view' => 'Can view users']]);
-
-        self::assertSame('Can view users', $this->translator->trans(TestExampleDottedBackedEnum::UsersView));
+        yield 'value without dot' => [TestExampleDottedBackedEnum::Pending, 'pending', 'Pending'];
+        yield 'value with dot' => [TestExampleDottedBackedEnum::UsersView, 'users.view', 'Users.view'];
     }
 
-    #[TestDox('Ignores JSON translation for value with dot')]
-    public function testIgnoresJsonTranslationForValueWithDot(): void
+    #[TestDox('Ignores JSON translation with full key')]
+    #[DataProvider('dataIgnoresJsonTranslationWithFullKeyProvider')]
+    public function testIgnoresJsonTranslationWithFullKey(UnitEnum $enum, string $value, string $expected): void
     {
-        $this->addJson('cs', ['enums.' . TestExampleDottedBackedEnum::class . '.users.view' => 'Vidí uživatele (JSON)']);
+        $this->addJson('cs', ['enums.' . TestExampleDottedBackedEnum::class . '.' . $value => 'Z JSONu']);
 
-        self::assertSame('Users.view', $this->translator->trans(TestExampleDottedBackedEnum::UsersView));
-    }
-
-    #[TestDox('Translates value with dot in dotted translator namespace')]
-    public function testTranslatesValueWithDotInDottedTranslatorNamespace(): void
-    {
-        $this->addGroup('cs', 'tests', ['enums' => ['permissions' => ['users.view' => 'Vidí uživatele']]]);
-
-        self::assertSame(
-            'Vidí uživatele',
-            $this->translator->trans(TestExampleCustomNamespaceDottedBackedEnum::UsersView),
-        );
+        self::assertSame($expected, $this->translator->trans($enum));
     }
 
     public function testIgnoresValueWithDotStoredAsNestedArray(): void
@@ -134,20 +185,12 @@ final class LaravelTranslatorTest extends TestCase
         self::assertSame('Can view users', $this->translator->trans(TestExampleDottedBackedEnum::UsersView));
     }
 
-    public function testUsesFallbackLabelForValueWithDotMissingInAllLocales(): void
-    {
-        $this->addEnumsGroup('cs', [TestExampleDottedBackedEnum::class => ['pending' => 'Čeká']]);
-        $this->addEnumsGroup('en', [TestExampleDottedBackedEnum::class => ['pending' => 'Pending']]);
-
-        self::assertSame('Users.view', $this->translator->trans(TestExampleDottedBackedEnum::UsersView));
-    }
-
     /**
      * @return iterable<string, array{UnitEnum, list<string>}>
      */
     public static function dataReportsOnlyReallyMissingKeyToMissingKeyHandlerProvider(): iterable
     {
-        yield 'value without dot missing in all locales is reported once' => [
+        yield 'value without dot missing in all locales is reported once by its full key' => [
             TestExampleDottedBackedEnum::Pending,
             ['enums.' . TestExampleDottedBackedEnum::class . '.pending'],
         ];
@@ -155,15 +198,15 @@ final class LaravelTranslatorTest extends TestCase
             TestExampleDottedBackedEnum::UsersEdit,
             ['enums.' . TestExampleDottedBackedEnum::class . '.users.edit'],
         ];
-        yield 'value with dot without any translator namespace is reported once by its full key' => [
+        yield 'value without any translator namespace is reported once by its full key' => [
             TestExampleCustomNamespaceDottedBackedEnum::UsersView,
             ['tests.enums.permissions.users.view'],
         ];
-        yield 'value with dot found in namespace array is not reported' => [
+        yield 'value found in namespace array is not reported' => [
             TestExampleDottedBackedEnum::UsersView,
             [],
         ];
-        yield 'value with dot found in fallback namespace array is not reported' => [
+        yield 'value found in fallback namespace array is not reported' => [
             TestExampleDottedBackedEnum::UsersDelete,
             [],
         ];
@@ -178,40 +221,24 @@ final class LaravelTranslatorTest extends TestCase
         $this->addEnumsGroup('cs', [TestExampleDottedBackedEnum::class => ['users.view' => 'Vidí uživatele']]);
         $this->addEnumsGroup('en', [TestExampleDottedBackedEnum::class => ['users.delete' => 'Can delete users']]);
 
-        $reportedKeys = [];
-        $this->laravelTranslator->handleMissingKeysUsing(
-            static function (string $key) use (&$reportedKeys): null {
-                $reportedKeys[] = $key;
-
-                return null;
-            },
-        );
+        $reportedKeys = $this->recordMissingKeys();
 
         $this->translator->trans($enum);
 
-        self::assertSame($expectedKeys, $reportedKeys);
+        self::assertSame($expectedKeys, $reportedKeys->getArrayCopy());
     }
 
-    #[TestDox('Uses fallback locale for value with dot without current locale file and does not report it')]
-    public function testUsesFallbackLocaleForValueWithDotWithoutCurrentLocaleFileAndDoesNotReportIt(): void
+    public function testUsesFallbackLocaleWithoutCurrentLocaleFileAndDoesNotReportMissingKey(): void
     {
         $this->addEnumsGroup('en', [TestExampleDottedBackedEnum::class => ['users.view' => 'Can view users']]);
 
-        $reportedKeys = [];
-        $this->laravelTranslator->handleMissingKeysUsing(
-            static function (string $key) use (&$reportedKeys): null {
-                $reportedKeys[] = $key;
-
-                return null;
-            },
-        );
+        $reportedKeys = $this->recordMissingKeys();
 
         self::assertSame('Can view users', $this->translator->trans(TestExampleDottedBackedEnum::UsersView));
-        self::assertSame([], $reportedKeys);
+        self::assertSame([], $reportedKeys->getArrayCopy());
     }
 
-    #[TestDox('Uses missing key handler result for value with dot like for value without dot')]
-    public function testUsesMissingKeyHandlerResultForValueWithDotLikeForValueWithoutDot(): void
+    public function testUsesMissingKeyHandlerResultAsLabel(): void
     {
         $this->laravelTranslator->handleMissingKeysUsing(
             static fn (string $key): string => 'Missing: ' . $key,
@@ -222,13 +249,92 @@ final class LaravelTranslatorTest extends TestCase
         self::assertSame($prefix . '.users.edit', $this->translator->trans(TestExampleDottedBackedEnum::UsersEdit));
     }
 
-    #[TestDox('Asks Laravel translator exactly once for value without dot')]
-    public function testAsksLaravelTranslatorExactlyOnceForValueWithoutDot(): void
+    /**
+     * @return iterable<string, array{array<string, string>|null, array<string, string>, UnitEnum, list<string>}>
+     */
+    public static function dataAsksLaravelTranslatorOnlyForNeededLookupsProvider(): iterable
     {
-        $this->addEnumsGroup('cs', [TestExampleDottedBackedEnum::class => ['pending' => 'Čeká']]);
+        $namespace = 'tests.enums.permissions';
+
+        yield 'value found in current locale' => [
+            ['pending' => 'Čeká'],
+            [],
+            TestExampleCustomNamespaceDottedBackedEnum::Pending,
+            ["has($namespace, cs)", "get($namespace, cs)"],
+        ];
+        yield 'value with dot found in current locale' => [
+            ['users.view' => 'Vidí uživatele'],
+            [],
+            TestExampleCustomNamespaceDottedBackedEnum::UsersView,
+            ["has($namespace, cs)", "get($namespace, cs)"],
+        ];
+        yield 'value found in fallback locale' => [
+            ['users.view' => 'Vidí uživatele'],
+            ['pending' => 'Pending'],
+            TestExampleCustomNamespaceDottedBackedEnum::Pending,
+            ["has($namespace, cs)", "get($namespace, cs)", "has($namespace, en)", "get($namespace, en)"],
+        ];
+        yield 'value found in fallback locale without current locale file' => [
+            null,
+            ['pending' => 'Pending'],
+            TestExampleCustomNamespaceDottedBackedEnum::Pending,
+            ["has($namespace, cs)", "has($namespace, en)", "get($namespace, en)"],
+        ];
+        yield 'value missing in all locales' => [
+            ['users.view' => 'Vidí uživatele'],
+            ['users.view' => 'Can view users'],
+            TestExampleCustomNamespaceDottedBackedEnum::Pending,
+            [
+                "has($namespace, cs)",
+                "get($namespace, cs)",
+                "has($namespace, en)",
+                "get($namespace, en)",
+                "has($namespace.pending, cs)",
+                "get($namespace.pending, cs)",
+            ],
+        ];
+    }
+
+    /**
+     * @param array<string, string>|null $csMessages
+     * @param array<string, string> $enMessages
+     * @param list<string> $expectedCalls
+     */
+    #[TestDox('Asks Laravel translator only for needed lookups')]
+    #[DataProvider('dataAsksLaravelTranslatorOnlyForNeededLookupsProvider')]
+    public function testAsksLaravelTranslatorOnlyForNeededLookups(
+        ?array $csMessages,
+        array $enMessages,
+        UnitEnum $enum,
+        array $expectedCalls,
+    ): void {
+        if ($csMessages !== null) {
+            $this->addGroup('cs', 'tests', ['enums' => ['permissions' => $csMessages]]);
+        }
+        $this->addGroup('en', 'tests', ['enums' => ['permissions' => $enMessages]]);
 
         $laravelTranslator = new class ($this->loader, 'cs') extends LaravelTranslator {
-            public int $getCalls = 0;
+            /** @var list<string> */
+            public array $calls = [];
+
+            private bool $insideHas = false;
+
+            /**
+             * @param string $key
+             * @param string|null $locale
+             * @param bool $fallback
+             */
+            public function has($key, $locale = null, $fallback = true): bool
+            {
+                $this->calls[] = 'has(' . $key . ', ' . ($locale ?? $this->locale) . ')';
+                $this->insideHas = true;
+
+                try {
+                    return parent::has($key, $locale, $fallback);
+                } finally {
+                    $this->insideHas = false;
+                }
+            }
 
             /**
              * @param string $key
@@ -240,19 +346,37 @@ final class LaravelTranslatorTest extends TestCase
              */
             public function get($key, array $replace = [], $locale = null, $fallback = true)
             {
-                $this->getCalls++;
+                if (! $this->insideHas) {
+                    $this->calls[] = 'get(' . $key . ', ' . ($locale ?? $this->locale) . ')';
+                }
 
                 return parent::get($key, $replace, $locale, $fallback);
             }
         };
         $laravelTranslator->setFallback('en');
-        $translator = new Translator($laravelTranslator);
 
-        self::assertSame('Čeká', $translator->trans(TestExampleDottedBackedEnum::Pending));
-        self::assertSame(1, $laravelTranslator->getCalls);
+        (new Translator($laravelTranslator))->trans($enum);
 
-        self::assertSame('In progress', $translator->trans(TestExampleSimpleBackedEnum::InProgress));
-        self::assertSame(2, $laravelTranslator->getCalls);
+        self::assertSame($expectedCalls, $laravelTranslator->calls);
+    }
+
+    /**
+     * @return \ArrayObject<int, string>
+     */
+    private function recordMissingKeys(): \ArrayObject
+    {
+        /** @var \ArrayObject<int, string> $reportedKeys */
+        $reportedKeys = new \ArrayObject();
+
+        $this->laravelTranslator->handleMissingKeysUsing(
+            static function (string $key) use ($reportedKeys): null {
+                $reportedKeys[] = $key;
+
+                return null;
+            },
+        );
+
+        return $reportedKeys;
     }
 
     /**
