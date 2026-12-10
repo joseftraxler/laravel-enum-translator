@@ -32,7 +32,8 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Tests\\": "tests/"
+            "Tests\\": "tests/",
+            "Filament\\Support\\Contracts\\": "tests/Stubs/Filament/Support/Contracts/"
         }
     },
     "require": {
@@ -45,6 +46,9 @@
         "illuminate/translation": "^12.0|^13.0",
         "phpstan/phpstan": "^2.1",
         "phpunit/phpunit": "^13.5"
+    },
+    "suggest": {
+        "filament/filament": "TranslatableEnumWithLabel, the label of a translatable enum for Filament (^3.3 || ^4.0 || ^5.0)"
     },
     "scripts": {
         "cs-fix": "php-cs-fixer fix",
