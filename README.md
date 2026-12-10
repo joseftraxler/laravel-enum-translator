@@ -218,6 +218,21 @@ enum Status: string
 // Looks for translation in: app.statuses.pending
 ```
 
+#### Translation Lookup
+
+The translation is looked up as a key of the namespace array (`enums.{EnumClass}` by default), first in the current locale, then in the fallback locale. Values containing a dot, such as `users.view`, work the same way:
+
+```php
+// resources/lang/en/enums.php
+return [
+    \App\Enums\Permission::class => [
+        'users.view' => 'Can view users',
+    ],
+];
+```
+
+Nested formats (`'users' => ['view' => …]`) and JSON translations (`lang/en.json`) with the full key `enums.{EnumClass}.{value}` are not used. A missing translation is reported to Laravel's missing key handler (`Lang::handleMissingKeysUsing()`) once, by its full key, unless that key exists in one of these unused formats.
+
 **When to use:** When you need multi-language support or dynamic translations that can be managed through language files.
 
 ---
@@ -493,7 +508,8 @@ Enum::Case->trans()
 1. Check for #[Trans()] attribute
     ↓ (found: return label)
     ↓ (not found: continue)
-2. Check Laravel translator
+2. Check namespace array in Laravel translator
+   (current locale, then fallback locale)
     ↓ (found: return translation)
     ↓ (not found: continue)
 3. Apply human-readable fallback
@@ -542,6 +558,8 @@ This is done automatically — no configuration needed!
 2. **Language file exists?** → Check `resources/lang/{locale}/enums.php`
 3. **Correct translation key?** → Default is `enums.{EnumClass}.{value or name}`
 4. **Fallback active?** → Human-readable conversion should apply
+
+The value must be a key of the namespace array; nested formats and JSON translations are not used, see [Translation Lookup](#translation-lookup).
 
 ### Custom Namespace Not Working?
 
