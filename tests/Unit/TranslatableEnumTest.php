@@ -7,7 +7,7 @@ namespace Tests\Unit;
 use Illuminate\Support\Facades\Facade;
 use JosefTraxler\LaravelEnumTranslator\Contracts\Translator as TranslatorContract;
 use JosefTraxler\LaravelEnumTranslator\Translator;
-use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 use Tests\Examples\TestExampleBackedEnum;
 use Tests\Examples\TestExampleEdgeCasesEnum;
@@ -46,38 +46,34 @@ final class TranslatableEnumTest extends TestCase
         parent::tearDown();
     }
 
-    #[Test]
-    public function formatsFallbackForUnitEnums(): void
+    public function testTranslatesPureEnumWithFallbackLabel(): void
     {
         self::assertSame('In Progress', TestExampleEnum::InProgress->trans());
     }
 
-    #[Test]
-    public function formatsFallbackForBackedEnums(): void
+    public function testTranslatesBackedEnumWithFallbackLabel(): void
     {
         self::assertSame('In progress', TestExampleBackedEnum::InProgress->trans());
     }
 
-    #[Test]
-    public function usesAttributeTranslationForUnitEnums(): void
+    public function testTranslatesPureEnumWithAttributeLabel(): void
     {
         self::assertSame('It\'s progressing...', TestExampleTranslatedEnum::InProgress->trans());
     }
 
-    #[Test]
-    public function usesAttributeTranslationForBackedEnums(): void
+    public function testTranslatesBackedEnumWithAttributeLabel(): void
     {
         self::assertSame('It\'s progressing...', TestExampleTranslatedBackedEnum::InProgress->trans());
     }
 
-    #[Test]
-    public function handlesEdgeCases(): void
+    #[TestDox('Translates camelCase name with fallback label')]
+    public function testTranslatesCamelCaseNameWithFallbackLabel(): void
     {
         self::assertSame('Camel Case Value', TestExampleEdgeCasesEnum::camelCaseValue->trans());
     }
 
-    #[Test]
-    public function usesTranslatorWhenNoAttributeIsDefined(): void
+    #[TestDox('Translates with Laravel translator when no attribute is defined')]
+    public function testTranslatesWithLaravelTranslatorWhenNoAttributeIsDefined(): void
     {
         $this->laravelTranslator->addLine(
             'enums.' . TestExampleEnum::class . '.InProgress',
@@ -87,8 +83,8 @@ final class TranslatableEnumTest extends TestCase
         self::assertSame('Processing enum...', TestExampleEnum::InProgress->trans());
     }
 
-    #[Test]
-    public function passesTheLocaleToTheTranslator(): void
+    #[TestDox('Passes locale to Laravel translator')]
+    public function testPassesLocaleToLaravelTranslator(): void
     {
         $key = 'enums.' . TestExampleBackedEnum::class . '.in_progress';
         $this->laravelTranslator->addLine($key, 'Probíhá', 'cs');
@@ -97,8 +93,7 @@ final class TranslatableEnumTest extends TestCase
         self::assertSame(['cs'], $this->laravelTranslator->requestedLocales);
     }
 
-    #[Test]
-    public function buildsSelectOptionsForPureEnumsKeyedByName(): void
+    public function testSelectOptionsOfPureEnumAreKeyedByName(): void
     {
         self::assertSame(
             [
@@ -110,9 +105,8 @@ final class TranslatableEnumTest extends TestCase
         );
     }
 
-    // Numeric string values become integer array keys
-    #[Test]
-    public function buildsSelectOptionsForStringBackedEnumsKeyedByValue(): void
+    #[TestDox('Select options of string-backed enum are keyed by value (numeric strings become int keys)')]
+    public function testSelectOptionsOfStringBackedEnumAreKeyedByValue(): void
     {
         self::assertSame(
             [
@@ -124,8 +118,8 @@ final class TranslatableEnumTest extends TestCase
         );
     }
 
-    #[Test]
-    public function buildsSelectOptionsForStringBackedEnumsWithTranslations(): void
+    #[TestDox('Select options of string-backed enum use Laravel translations')]
+    public function testSelectOptionsOfStringBackedEnumUseLaravelTranslations(): void
     {
         $this->laravelTranslator
             ->addLine('enums.' . TestExampleBackedEnum::class . '.in_progress', 'Processing')
@@ -142,9 +136,8 @@ final class TranslatableEnumTest extends TestCase
         );
     }
 
-    // Current behaviour: the fallback uses the numeric value (see #8)
-    #[Test]
-    public function buildsSelectOptionsForIntBackedEnumsKeyedByValue(): void
+    #[TestDox('Select options of int-backed enum are keyed by value and labelled with it (current behaviour, see #8)')]
+    public function testSelectOptionsOfIntBackedEnumAreKeyedByValue(): void
     {
         self::assertSame(
             [
@@ -156,8 +149,8 @@ final class TranslatableEnumTest extends TestCase
         );
     }
 
-    #[Test]
-    public function buildsSelectOptionsForIntBackedEnumsWithTranslations(): void
+    #[TestDox('Select options of int-backed enum use Laravel translations')]
+    public function testSelectOptionsOfIntBackedEnumUseLaravelTranslations(): void
     {
         $namespace = 'enums.' . TestExampleSelectableIntBackedEnum::class;
         $this->laravelTranslator
@@ -175,8 +168,8 @@ final class TranslatableEnumTest extends TestCase
         );
     }
 
-    #[Test]
-    public function passesTheLocaleToTheTranslatorForSelectOptions(): void
+    #[TestDox('Select options pass locale to Laravel translator')]
+    public function testSelectOptionsPassLocaleToLaravelTranslator(): void
     {
         $namespace = 'enums.' . TestExampleSelectableEnum::class;
         $this->laravelTranslator
@@ -194,23 +187,22 @@ final class TranslatableEnumTest extends TestCase
         self::assertSame(['cs', 'cs', 'cs'], $this->laravelTranslator->requestedLocales);
     }
 
-    #[Test]
-    public function rendersTheTranslationAsHtml(): void
+    #[TestDox('toHtml() returns translated label')]
+    public function testToHtmlReturnsTranslatedLabel(): void
     {
         self::assertSame('It\'s progressing...', TestExampleTranslatedEnum::InProgress->toHtml());
     }
 
-    #[Test]
-    public function rendersHtmlInTheDefaultLocale(): void
+    #[TestDox('toHtml() uses default locale')]
+    public function testToHtmlUsesDefaultLocale(): void
     {
         TestExampleEnum::InProgress->toHtml();
 
         self::assertSame([null], $this->laravelTranslator->requestedLocales);
     }
 
-    // Current behaviour: the output is not escaped (see #9)
-    #[Test]
-    public function rendersHtmlWithoutEscaping(): void
+    #[TestDox('toHtml() does not escape label (current behaviour, see #9)')]
+    public function testToHtmlDoesNotEscapeLabel(): void
     {
         $this->laravelTranslator->addLine(
             'enums.' . TestExampleEnum::class . '.InProgress',

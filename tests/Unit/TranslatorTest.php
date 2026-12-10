@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use JosefTraxler\LaravelEnumTranslator\Translator;
-use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 use Tests\Examples\TestExampleBackedEnum;
 use Tests\Examples\TestExampleCustomNamespaceBackedEnum;
@@ -31,45 +31,38 @@ final class TranslatorTest extends TestCase
         $this->translator = new Translator($this->laravelTranslator);
     }
 
-    #[Test]
-    public function formatsFallbackForUnitEnums(): void
+    public function testFormatsPureEnumNameAsFallbackLabel(): void
     {
         self::assertSame('In Progress', $this->translator->trans(TestExampleSimpleEnum::InProgress));
     }
 
-    #[Test]
-    public function formatsFallbackForBackedEnums(): void
+    public function testFormatsBackedEnumValueAsFallbackLabel(): void
     {
         self::assertSame('In progress', $this->translator->trans(TestExampleSimpleBackedEnum::InProgress));
     }
 
-    #[Test]
-    public function keepsUppercaseValuesUnchangedForUnitEnums(): void
+    public function testKeepsUppercasePureEnumNameUnchanged(): void
     {
         self::assertSame('PDF', $this->translator->trans(TestExampleEnum::PDF));
     }
 
-    #[Test]
-    public function keepsUppercaseValuesUnchangedForBackedEnums(): void
+    public function testKeepsUppercaseBackedEnumValueUnchanged(): void
     {
         self::assertSame('USA', $this->translator->trans(TestExampleBackedEnum::USA));
     }
 
-    // Current behaviour: the fallback uses the numeric value (see #8)
-    #[Test]
-    public function usesTheValueAsFallbackForIntBackedEnums(): void
+    #[TestDox('Uses int-backed enum value as fallback label (current behaviour, see #8)')]
+    public function testUsesIntBackedEnumValueAsFallbackLabel(): void
     {
         self::assertSame('1', $this->translator->trans(TestExampleSelectableIntBackedEnum::Active));
     }
 
-    #[Test]
-    public function usesAttributeTranslationForUnitEnums(): void
+    public function testUsesAttributeLabelForPureEnum(): void
     {
         self::assertSame('It\'s progressing...', $this->translator->trans(TestExampleTranslatedEnum::InProgress));
     }
 
-    #[Test]
-    public function usesAttributeTranslationForBackedEnums(): void
+    public function testUsesAttributeLabelForBackedEnum(): void
     {
         self::assertSame(
             'It\'s progressing...',
@@ -77,14 +70,14 @@ final class TranslatorTest extends TestCase
         );
     }
 
-    #[Test]
-    public function returnsNullFromTransByAttributeWhenNoAttributeIsDefined(): void
+    #[TestDox('transByAttribute() returns null when no attribute is defined')]
+    public function testTransByAttributeReturnsNullWithoutAttribute(): void
     {
         self::assertNull($this->translator->transByAttribute(TestExampleEnum::InProgress));
     }
 
-    #[Test]
-    public function usesTranslatorWhenNoAttributeIsDefinedForUnitEnums(): void
+    #[TestDox('Uses Laravel translation for pure enum without attribute')]
+    public function testUsesLaravelTranslationForPureEnumWithoutAttribute(): void
     {
         $this->laravelTranslator->addLine(
             'enums.' . TestExampleEnum::class . '.InProgress',
@@ -94,8 +87,8 @@ final class TranslatorTest extends TestCase
         self::assertSame('Processing enum...', $this->translator->trans(TestExampleEnum::InProgress));
     }
 
-    #[Test]
-    public function usesTranslatorWhenNoAttributeIsDefinedForBackedEnums(): void
+    #[TestDox('Uses Laravel translation for backed enum without attribute')]
+    public function testUsesLaravelTranslationForBackedEnumWithoutAttribute(): void
     {
         $this->laravelTranslator->addLine(
             'enums.' . TestExampleBackedEnum::class . '.in_progress',
@@ -105,8 +98,8 @@ final class TranslatorTest extends TestCase
         self::assertSame('Processing backed enum...', $this->translator->trans(TestExampleBackedEnum::InProgress));
     }
 
-    #[Test]
-    public function usesTheValueInTheTranslatorKeyForIntBackedEnums(): void
+    #[TestDox('Builds translation key from int-backed enum value')]
+    public function testBuildsTranslationKeyFromIntBackedEnumValue(): void
     {
         $this->laravelTranslator->addLine(
             'enums.' . TestExampleSelectableIntBackedEnum::class . '.1',
@@ -116,8 +109,8 @@ final class TranslatorTest extends TestCase
         self::assertSame('Active', $this->translator->trans(TestExampleSelectableIntBackedEnum::Active));
     }
 
-    #[Test]
-    public function prefersAttributeTranslationOverTranslatorForUnitEnums(): void
+    #[TestDox('Uses attribute label before Laravel translator for pure enum')]
+    public function testUsesAttributeLabelBeforeLaravelTranslatorForPureEnum(): void
     {
         $this->laravelTranslator->addLine(
             'enums.' . TestExampleTranslatedEnum::class . '.InProgress',
@@ -128,8 +121,8 @@ final class TranslatorTest extends TestCase
         self::assertSame([], $this->laravelTranslator->requestedLocales);
     }
 
-    #[Test]
-    public function prefersAttributeTranslationOverTranslatorForBackedEnums(): void
+    #[TestDox('Uses attribute label before Laravel translator for backed enum')]
+    public function testUsesAttributeLabelBeforeLaravelTranslatorForBackedEnum(): void
     {
         $this->laravelTranslator->addLine(
             'enums.' . TestExampleTranslatedBackedEnum::class . '.in_progress',
@@ -142,16 +135,14 @@ final class TranslatorTest extends TestCase
         );
     }
 
-    #[Test]
-    public function usesNamespaceAttributeForUnitEnums(): void
+    public function testUsesTranslatorNamespaceAttributeForPureEnum(): void
     {
         $this->laravelTranslator->addLine('tests.enums.values.InProgress', 'Value from namespace');
 
         self::assertSame('Value from namespace', $this->translator->trans(TestExampleCustomNamespaceEnum::InProgress));
     }
 
-    #[Test]
-    public function usesNamespaceAttributeForBackedEnums(): void
+    public function testUsesTranslatorNamespaceAttributeForBackedEnum(): void
     {
         $this->laravelTranslator->addLine('tests.enums.values.in_progress', 'Value from namespace');
 
@@ -161,20 +152,19 @@ final class TranslatorTest extends TestCase
         );
     }
 
-    #[Test]
-    public function fallsBackWhenNamespaceAttributeKeyIsMissing(): void
+    public function testUsesFallbackLabelWhenKeyInTranslatorNamespaceIsMissing(): void
     {
         self::assertSame('In Progress', $this->translator->trans(TestExampleCustomNamespaceEnum::InProgress));
     }
 
-    #[Test]
-    public function returnsNullFromTransByTranslatorWhenTheKeyIsMissing(): void
+    #[TestDox('transByTranslator() returns null when the translation key is missing')]
+    public function testTransByTranslatorReturnsNullForMissingKey(): void
     {
         self::assertNull($this->translator->transByTranslator(TestExampleEnum::InProgress));
     }
 
-    #[Test]
-    public function fallsBackWhenTranslatorReturnsANonStringValue(): void
+    #[TestDox('Uses fallback label when Laravel translator returns non-string value')]
+    public function testUsesFallbackLabelWhenLaravelTranslatorReturnsNonStringValue(): void
     {
         $this->laravelTranslator->addLine(
             'enums.' . TestExampleEnum::class . '.InProgress',
@@ -184,24 +174,23 @@ final class TranslatorTest extends TestCase
         self::assertSame('In Progress', $this->translator->trans(TestExampleEnum::InProgress));
     }
 
-    #[Test]
-    public function passesNullLocaleToTheTranslatorByDefault(): void
+    #[TestDox('Passes null locale to Laravel translator by default')]
+    public function testPassesNullLocaleToLaravelTranslatorByDefault(): void
     {
         $this->translator->trans(TestExampleEnum::InProgress);
 
         self::assertSame([null], $this->laravelTranslator->requestedLocales);
     }
 
-    #[Test]
-    public function passesTheGivenLocaleToTheTranslator(): void
+    #[TestDox('Passes given locale to Laravel translator')]
+    public function testPassesGivenLocaleToLaravelTranslator(): void
     {
         $this->translator->trans(TestExampleEnum::InProgress, 'cs');
 
         self::assertSame(['cs'], $this->laravelTranslator->requestedLocales);
     }
 
-    #[Test]
-    public function translatesAccordingToTheGivenLocale(): void
+    public function testTranslatesAccordingToGivenLocale(): void
     {
         $key = 'enums.' . TestExampleBackedEnum::class . '.in_progress';
         $this->laravelTranslator

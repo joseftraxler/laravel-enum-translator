@@ -6,7 +6,6 @@ namespace Tests\Unit;
 
 use JosefTraxler\LaravelEnumTranslator\Translator;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Tests\Examples\TestExampleBackedEnum;
 use Tests\Examples\TestExampleEdgeCasesBackedEnum;
@@ -22,53 +21,81 @@ final class EdgeCasesTest extends TestCase
     /**
      * @return iterable<string, array{UnitEnum, string}>
      */
-    public static function unitEnumEdgeCases(): iterable
+    public static function dataFormatsPureEnumNameAsFallbackLabelProvider(): iterable
     {
-        yield 'consecutive uppercase letters (#6)' => [TestExampleEnum::XMLParser, 'XMLParser'];
-        yield 'numbers mixed with text' => [TestExampleEnum::Version2Beta, 'Version2 Beta'];
-        yield 'trailing uppercase word' => [TestExampleEdgeCasesEnum::ConsecutiveUPPERCASE, 'Consecutive UPPERCASE'];
-        yield 'camelCase' => [TestExampleEdgeCasesEnum::camelCaseValue, 'Camel Case Value'];
-        yield 'snake_case' => [TestExampleEdgeCasesEnum::snake_case_value, 'Snake case value'];
-        yield 'mixed case with underscore (#7)' => [
+        yield "'XMLParser' stays 'XMLParser' (current behaviour, see #6)" => [
+            TestExampleEnum::XMLParser,
+            'XMLParser',
+        ];
+        yield "'Version2Beta' becomes 'Version2 Beta'" => [
+            TestExampleEnum::Version2Beta,
+            'Version2 Beta',
+        ];
+        yield "'ConsecutiveUPPERCASE' becomes 'Consecutive UPPERCASE'" => [
+            TestExampleEdgeCasesEnum::ConsecutiveUPPERCASE,
+            'Consecutive UPPERCASE',
+        ];
+        yield "'camelCaseValue' becomes 'Camel Case Value'" => [
+            TestExampleEdgeCasesEnum::camelCaseValue,
+            'Camel Case Value',
+        ];
+        yield "'snake_case_value' becomes 'Snake case value'" => [
+            TestExampleEdgeCasesEnum::snake_case_value,
+            'Snake case value',
+        ];
+        yield "'MixedCase_WithUnderscore' becomes 'Mixed Case  With Underscore' with double space (current behaviour, see #7)" => [
             TestExampleEdgeCasesEnum::MixedCase_WithUnderscore,
             'Mixed Case  With Underscore',
         ];
-        yield 'digit inside word' => [TestExampleEdgeCasesEnum::Number2WithDigits, 'Number2 With Digits'];
+        yield "'Number2WithDigits' becomes 'Number2 With Digits'" => [
+            TestExampleEdgeCasesEnum::Number2WithDigits,
+            'Number2 With Digits',
+        ];
+    }
+
+    #[DataProvider('dataFormatsPureEnumNameAsFallbackLabelProvider')]
+    public function testFormatsPureEnumNameAsFallbackLabel(UnitEnum $enum, string $expected): void
+    {
+        self::assertSame($expected, (new Translator(new FakeTranslator()))->trans($enum));
     }
 
     /**
      * @return iterable<string, array{UnitEnum, string}>
      */
-    public static function backedEnumEdgeCases(): iterable
+    public static function dataFormatsBackedEnumValueAsFallbackLabelProvider(): iterable
     {
-        yield 'uppercase acronym with underscore' => [TestExampleBackedEnum::XMLParser, 'XML parser'];
-        yield 'numbers mixed with text' => [TestExampleBackedEnum::Version2Beta, 'Version2 beta'];
-        yield 'uppercase with underscore (#4)' => [
+        yield "'XML_parser' becomes 'XML parser'" => [
+            TestExampleBackedEnum::XMLParser,
+            'XML parser',
+        ];
+        yield "'version2_beta' becomes 'Version2 beta'" => [
+            TestExampleBackedEnum::Version2Beta,
+            'Version2 beta',
+        ];
+        yield "'CONSECUTIVE_UPPERCASE' stays 'CONSECUTIVE_UPPERCASE' (current behaviour, see #4)" => [
             TestExampleEdgeCasesBackedEnum::ConsecutiveUPPERCASE,
             'CONSECUTIVE_UPPERCASE',
         ];
-        yield 'snake_case value' => [TestExampleEdgeCasesBackedEnum::camelCaseValue, 'Camel case value'];
-        yield 'snake_case value of snake_case case' => [
+        yield "'camel_case_value' becomes 'Camel case value'" => [
+            TestExampleEdgeCasesBackedEnum::camelCaseValue,
+            'Camel case value',
+        ];
+        yield "'snake_case_value' becomes 'Snake case value'" => [
             TestExampleEdgeCasesBackedEnum::snake_case_value,
             'Snake case value',
         ];
-        yield 'snake_case value of mixed case' => [
+        yield "'mixed_case_with_underscore' becomes 'Mixed case with underscore'" => [
             TestExampleEdgeCasesBackedEnum::MixedCase_WithUnderscore,
             'Mixed case with underscore',
         ];
-        yield 'standalone digit' => [TestExampleEdgeCasesBackedEnum::Number2WithDigits, 'Number 2 with digits'];
+        yield "'number_2_with_digits' becomes 'Number 2 with digits'" => [
+            TestExampleEdgeCasesBackedEnum::Number2WithDigits,
+            'Number 2 with digits',
+        ];
     }
 
-    #[Test]
-    #[DataProvider('unitEnumEdgeCases')]
-    public function formatsFallbackForUnitEnumEdgeCases(UnitEnum $enum, string $expected): void
-    {
-        self::assertSame($expected, (new Translator(new FakeTranslator()))->trans($enum));
-    }
-
-    #[Test]
-    #[DataProvider('backedEnumEdgeCases')]
-    public function formatsFallbackForBackedEnumEdgeCases(UnitEnum $enum, string $expected): void
+    #[DataProvider('dataFormatsBackedEnumValueAsFallbackLabelProvider')]
+    public function testFormatsBackedEnumValueAsFallbackLabel(UnitEnum $enum, string $expected): void
     {
         self::assertSame($expected, (new Translator(new FakeTranslator()))->trans($enum));
     }

@@ -9,14 +9,12 @@ use Illuminate\Contracts\Foundation\Application;
 use JosefTraxler\LaravelEnumTranslator\Contracts\Translator as TranslatorContract;
 use JosefTraxler\LaravelEnumTranslator\Translator;
 use JosefTraxler\LaravelEnumTranslator\TranslatorProvider;
-use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Tests\Stubs\FakeTranslator;
 
 final class TranslatorProviderTest extends TestCase
 {
-    #[Test]
-    public function registersTheTranslatorContractAsASingletonResolvingTheTranslator(): void
+    public function testRegistersTranslatorContractAsSingletonBuiltByContainer(): void
     {
         $translator = new Translator(new FakeTranslator());
         $factory = null;
