@@ -21,6 +21,7 @@ This package eliminates the need for boilerplate code when working with enums th
 - [Translation Sources (Priority Order)](#translation-sources-priority-order)
 - [Advanced Usage](#advanced-usage)
 - [Real-World Examples](#real-world-examples)
+- [Filament Integration](#filament-integration)
 - [Testing](#testing)
 - [How It Works](#how-it-works)
 - [Troubleshooting](#troubleshooting)
@@ -365,6 +366,15 @@ Select::make('priority')
     ->required(),
 ```
 
+With the [Filament integration](#filament-integration) (the enum implements `HasLabel` and uses `TranslatableEnumWithLabel`),
+the enum is given to the select as it is:
+
+```php
+Select::make('priority')
+    ->options(Priority::class)
+    ->required(),
+```
+
 ### Example 4: Blade Template with Htmlable Interface
 
 ```php
@@ -466,6 +476,38 @@ enum Status: string implements Htmlable
 This allows seamless integration with Blade without explicit method calls.
 
 `toHtml()` returns the translated label **HTML-escaped** with Laravel's `e()` helper, so labels containing `&`, `<`, `>` or quotes are rendered as text, never as HTML (e.g. `Tom & Jerry` becomes `Tom &amp; Jerry`). Blade's `{{ }}` does not escape `Htmlable` values again, so the label is escaped exactly once. Use `trans()` when you need the raw, unescaped label.
+
+---
+
+## Filament Integration
+
+Filament labels enums (e.g. the options of a select, table columns and filters) by `getLabel()` of its interface
+[`HasLabel`](https://filamentphp.com/docs/5.x/advanced/enums#enum-labels). The trait
+`JosefTraxler\LaravelEnumTranslator\Integrations\Filament\TranslatableEnumWithLabel` is the trait `TranslatableEnum`
+with `getLabel()` returning `trans()` in the current locale, so the enum is given to Filament as it is:
+
+```php
+use Filament\Forms\Components\Select;
+use Filament\Support\Contracts\HasLabel;
+use JosefTraxler\LaravelEnumTranslator\Attributes\Trans;
+use JosefTraxler\LaravelEnumTranslator\Integrations\Filament\TranslatableEnumWithLabel;
+
+enum Priority: string implements HasLabel
+{
+    use TranslatableEnumWithLabel;
+
+    #[Trans('Urgent!')]
+    case Urgent = 'urgent';
+    case Normal = 'normal';
+}
+
+Select::make('priority')
+    ->options(Priority::class)
+    ->required();
+```
+
+Filament is not a dependency of the package, install it in your application (`filament/filament` 3.3+, 4 or 5,
+the versions supporting Laravel 12 and 13).
 
 ---
 
