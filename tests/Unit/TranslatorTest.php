@@ -52,10 +52,10 @@ final class TranslatorTest extends TestCase
         self::assertSame('USA', $this->translator->trans(TestExampleBackedEnum::USA));
     }
 
-    #[TestDox('Uses int-backed enum value as fallback label (current behaviour, see #8)')]
-    public function testUsesIntBackedEnumValueAsFallbackLabel(): void
+    #[TestDox('Formats int-backed enum name as fallback label')]
+    public function testFormatsIntBackedEnumNameAsFallbackLabel(): void
     {
-        self::assertSame('1', $this->translator->trans(TestExampleSelectableIntBackedEnum::Active));
+        self::assertSame('Active', $this->translator->trans(TestExampleSelectableIntBackedEnum::Active));
     }
 
     public function testUsesAttributeLabelForPureEnum(): void
@@ -104,10 +104,10 @@ final class TranslatorTest extends TestCase
     {
         $this->laravelTranslator->addLine(
             'enums.' . TestExampleSelectableIntBackedEnum::class . '.1',
-            'Active',
+            'Aktivní',
         );
 
-        self::assertSame('Active', $this->translator->trans(TestExampleSelectableIntBackedEnum::Active));
+        self::assertSame('Aktivní', $this->translator->trans(TestExampleSelectableIntBackedEnum::Active));
     }
 
     #[TestDox('Uses attribute label before Laravel translator for pure enum')]

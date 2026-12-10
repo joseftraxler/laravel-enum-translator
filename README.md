@@ -240,7 +240,7 @@ Nested formats (`'users' => ['view' => …]`) and JSON translations (`lang/en.js
 
 ### 3) Human-Readable Fallback (Always Available)
 
-If no attribute or translation exists, the package automatically converts enum values:
+If no attribute or translation exists, the package automatically converts the value of a string-backed enum, or the case name of a pure or int-backed enum (translations are still looked up by the value):
 
 ```php
 enum Status: string
@@ -255,6 +255,15 @@ enum Status: string
 echo Status::InProgress->trans();   // "In progress"
 echo Status::MyValue->trans();      // "My Value"
 echo Status::STATUS_OPEN->trans();  // "STATUS OPEN" (keeps acronyms)
+
+enum Level: int
+{
+    use TranslatableEnum;
+
+    case InProgress = 1;
+}
+
+echo Level::InProgress->trans();    // "In Progress" (from the case name, not "1")
 ```
 
 **Conversion rules:**

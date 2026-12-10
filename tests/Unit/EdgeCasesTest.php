@@ -6,11 +6,13 @@ namespace Tests\Unit;
 
 use JosefTraxler\LaravelEnumTranslator\Translator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 use Tests\Examples\TestExampleBackedEnum;
 use Tests\Examples\TestExampleEdgeCasesBackedEnum;
 use Tests\Examples\TestExampleEdgeCasesEnum;
 use Tests\Examples\TestExampleEnum;
+use Tests\Examples\TestExampleIntBackedEnum;
 use Tests\Stubs\FakeTranslator;
 use UnitEnum;
 
@@ -255,6 +257,36 @@ final class EdgeCasesTest extends TestCase
 
     #[DataProvider('dataFormatsBackedEnumValueAsFallbackLabelProvider')]
     public function testFormatsBackedEnumValueAsFallbackLabel(UnitEnum $enum, string $expected): void
+    {
+        self::assertSame($expected, (new Translator(new FakeTranslator()))->trans($enum));
+    }
+
+    /**
+     * @return iterable<string, array{UnitEnum, string}>
+     */
+    public static function dataFormatsIntBackedEnumNameAsFallbackLabelProvider(): iterable
+    {
+        yield "'InProgress' = 1 becomes 'In Progress'" => [
+            TestExampleIntBackedEnum::InProgress,
+            'In Progress',
+        ];
+        yield "'XMLParser' = 2 becomes 'XML Parser'" => [
+            TestExampleIntBackedEnum::XMLParser,
+            'XML Parser',
+        ];
+        yield "'STATUS_OPEN' = 3 becomes 'STATUS OPEN'" => [
+            TestExampleIntBackedEnum::STATUS_OPEN,
+            'STATUS OPEN',
+        ];
+        yield "'in__progress' = 4 becomes 'In progress'" => [
+            TestExampleIntBackedEnum::in__progress,
+            'In progress',
+        ];
+    }
+
+    #[TestDox('Formats int-backed enum name as fallback label')]
+    #[DataProvider('dataFormatsIntBackedEnumNameAsFallbackLabelProvider')]
+    public function testFormatsIntBackedEnumNameAsFallbackLabel(UnitEnum $enum, string $expected): void
     {
         self::assertSame($expected, (new Translator(new FakeTranslator()))->trans($enum));
     }

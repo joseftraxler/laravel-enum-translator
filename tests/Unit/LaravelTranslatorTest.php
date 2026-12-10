@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 use Tests\Examples\TestExampleCustomNamespaceDottedBackedEnum;
 use Tests\Examples\TestExampleDottedBackedEnum;
+use Tests\Examples\TestExampleIntBackedEnum;
 use UnitEnum;
 
 // Runs against the real Laravel translator, because its dot semantics,
@@ -247,6 +248,25 @@ final class LaravelTranslatorTest extends TestCase
         $prefix = 'Missing: enums.' . TestExampleDottedBackedEnum::class;
         self::assertSame($prefix . '.pending', $this->translator->trans(TestExampleDottedBackedEnum::Pending));
         self::assertSame($prefix . '.users.edit', $this->translator->trans(TestExampleDottedBackedEnum::UsersEdit));
+    }
+
+    #[TestDox('Translates int-backed enum value from namespace array')]
+    public function testTranslatesIntBackedEnumValueFromNamespaceArray(): void
+    {
+        $this->addEnumsGroup('cs', [TestExampleIntBackedEnum::class => [1 => 'Probíhá']]);
+
+        self::assertSame('Probíhá', $this->translator->trans(TestExampleIntBackedEnum::InProgress));
+    }
+
+    #[TestDox('Reports missing int-backed enum value by its full key and uses name as fallback label')]
+    public function testReportsMissingIntBackedEnumValueAndUsesNameAsFallbackLabel(): void
+    {
+        $this->addEnumsGroup('cs', [TestExampleIntBackedEnum::class => [2 => 'XML parser']]);
+
+        $reportedKeys = $this->recordMissingKeys();
+
+        self::assertSame('In Progress', $this->translator->trans(TestExampleIntBackedEnum::InProgress));
+        self::assertSame(['enums.' . TestExampleIntBackedEnum::class . '.1'], $reportedKeys->getArrayCopy());
     }
 
     /**

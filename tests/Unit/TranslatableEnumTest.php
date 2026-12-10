@@ -132,14 +132,14 @@ final class TranslatableEnumTest extends TestCase
         );
     }
 
-    #[TestDox('Select options of int-backed enum are keyed by value and labelled with it (current behaviour, see #8)')]
-    public function testSelectOptionsOfIntBackedEnumAreKeyedByValue(): void
+    #[TestDox('Select options of int-backed enum are keyed by value and labelled by name')]
+    public function testSelectOptionsOfIntBackedEnumAreKeyedByValueAndLabelledByName(): void
     {
         self::assertSame(
             [
-                1 => '1',
-                0 => '0',
-                2 => '2',
+                1 => 'Active',
+                0 => 'Inactive',
+                2 => 'Pending',
             ],
             TestExampleSelectableIntBackedEnum::selectOptions(),
         );
@@ -150,15 +150,15 @@ final class TranslatableEnumTest extends TestCase
     {
         $namespace = 'enums.' . TestExampleSelectableIntBackedEnum::class;
         $this->laravelTranslator
-            ->addLine($namespace . '.1', 'Active')
-            ->addLine($namespace . '.0', 'Inactive')
-            ->addLine($namespace . '.2', 'Pending');
+            ->addLine($namespace . '.1', 'Aktivní')
+            ->addLine($namespace . '.0', 'Neaktivní')
+            ->addLine($namespace . '.2', 'Čeká');
 
         self::assertSame(
             [
-                1 => 'Active',
-                0 => 'Inactive',
-                2 => 'Pending',
+                1 => 'Aktivní',
+                0 => 'Neaktivní',
+                2 => 'Čeká',
             ],
             TestExampleSelectableIntBackedEnum::selectOptions(),
         );
