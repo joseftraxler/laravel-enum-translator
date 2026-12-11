@@ -11,7 +11,7 @@ use UnitEnum;
 class Translator implements TranslatorInterface
 {
     /**
-     * Labels from the Trans attribute by enum class and case name, null when the case has none.
+     * Labels from the Label attribute by enum class and case name, null when the case has none.
      * Attributes are code and cannot change at runtime, so the cache stays valid for the whole
      * process and is bounded by the number of enum cases.
      *
@@ -48,7 +48,8 @@ class Translator implements TranslatorInterface
         }
 
         $ref = new \ReflectionEnumUnitCase($enum, $enum->name);
-        $attributes = $ref->getAttributes(Attributes\Trans::class);
+        // Also finds the deprecated Trans, a subclass of Label; the first attribute wins
+        $attributes = $ref->getAttributes(Attributes\Label::class, \ReflectionAttribute::IS_INSTANCEOF);
         $label = isset($attributes[0]) ? $attributes[0]->newInstance()->label : null;
 
         return $this->attributeLabels[$enum::class][$enum->name] = $label;

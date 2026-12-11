@@ -65,7 +65,7 @@ Level::selectOptions(); // [1 => 'Beginner', 2 => 'Upper Intermediate']
 
 A label is taken from the first source that has it:
 
-1. **the attribute [`#[Trans]`](fixed-labels.md)** of the case,
+1. **the attribute [`#[Label]`](fixed-labels.md)** of the case,
 2. **the Laravel [translator](translations.md)** – the requested (or current) locale, then the fallback locale,
 3. **the [fallback label](fallback-labels.md)** made from the value or the name of the case.
 

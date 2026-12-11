@@ -10,7 +10,7 @@
 - [Troubleshooting](#troubleshooting)
 
 Language files are the source of labels for enums in multiple languages. A case with the attribute
-[`#[Trans]`](fixed-labels.md) is not looked up in them, see [sources of a label](getting-started.md#sources-of-a-label).
+[`#[Label]`](fixed-labels.md) is not looked up in them, see [sources of a label](getting-started.md#sources-of-a-label).
 
 ## Language files
 
@@ -171,7 +171,7 @@ Lang::handleMissingKeysUsing(function (string $key): ?string {
 });
 ```
 
-A case with the attribute `#[Trans]` is never reported.
+A case with the attribute `#[Label]` is never reported.
 
 ## Troubleshooting
 

@@ -14,20 +14,20 @@ is given to Filament as it is:
 ```php
 use Filament\Forms\Components\Select;
 use Filament\Support\Contracts\HasLabel;
-use JosefTraxler\LaravelEnumTranslator\Attributes\Trans;
+use JosefTraxler\LaravelEnumTranslator\Attributes\Label;
 use JosefTraxler\LaravelEnumTranslator\Integrations\Filament\TranslatableEnumWithLabel;
 
 enum Priority: string implements HasLabel
 {
     use TranslatableEnumWithLabel;
 
-    #[Trans('Low')]
+    #[Label('Low')]
     case Low = 'low';
 
-    #[Trans('Normal')]
+    #[Label('Normal')]
     case Normal = 'normal';
 
-    #[Trans('Urgent')]
+    #[Label('Urgent')]
     case High = 'high';
 }
 

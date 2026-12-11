@@ -4,13 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use JosefTraxler\LaravelEnumTranslator\Attributes\Label;
+use JosefTraxler\LaravelEnumTranslator\Attributes\Trans;
 use JosefTraxler\LaravelEnumTranslator\Translator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 use Tests\Examples\TestExampleBackedEnum;
 use Tests\Examples\TestExampleCustomNamespaceBackedEnum;
 use Tests\Examples\TestExampleCustomNamespaceEnum;
+use Tests\Examples\TestExampleDeprecatedTransBackedEnum;
+use Tests\Examples\TestExampleDeprecatedTransEnum;
 use Tests\Examples\TestExampleDottedBackedEnum;
+use Tests\Examples\TestExampleDoubleLabeledEnum;
 use Tests\Examples\TestExampleEnum;
 use Tests\Examples\TestExampleSelectableIntBackedEnum;
 use Tests\Examples\TestExampleSimpleBackedEnum;
@@ -18,6 +24,7 @@ use Tests\Examples\TestExampleSimpleEnum;
 use Tests\Examples\TestExampleTranslatedBackedEnum;
 use Tests\Examples\TestExampleTranslatedEnum;
 use Tests\Stubs\FakeTranslator;
+use UnitEnum;
 
 final class TranslatorTest extends TestCase
 {
@@ -69,6 +76,45 @@ final class TranslatorTest extends TestCase
             'It\'s progressing...',
             $this->translator->trans(TestExampleTranslatedBackedEnum::InProgress),
         );
+    }
+
+    #[TestDox('Uses label of deprecated Trans attribute for pure enum')]
+    public function testUsesLabelOfDeprecatedTransAttributeForPureEnum(): void
+    {
+        self::assertSame('Legacy label', $this->translator->trans(TestExampleDeprecatedTransEnum::InProgress));
+    }
+
+    #[TestDox('Uses label of deprecated Trans attribute for backed enum')]
+    public function testUsesLabelOfDeprecatedTransAttributeForBackedEnum(): void
+    {
+        self::assertSame('Legacy label', $this->translator->trans(TestExampleDeprecatedTransBackedEnum::InProgress));
+    }
+
+    #[TestDox('Deprecated Trans attribute is an instance of Label')]
+    public function testDeprecatedTransAttributeIsInstanceOfLabel(): void
+    {
+        $ref = new \ReflectionEnumUnitCase(TestExampleDeprecatedTransEnum::InProgress, 'InProgress');
+        $attributes = $ref->getAttributes(Label::class, \ReflectionAttribute::IS_INSTANCEOF);
+
+        self::assertCount(1, $attributes);
+        self::assertInstanceOf(Trans::class, $attributes[0]->newInstance());
+        self::assertSame('Legacy label', $attributes[0]->newInstance()->label);
+    }
+
+    /**
+     * @return iterable<string, array{UnitEnum, string}>
+     */
+    public static function dataUsesFirstAttributeWhenCaseHasBothLabelAndTransProvider(): iterable
+    {
+        yield 'Label before Trans' => [TestExampleDoubleLabeledEnum::LabelFirst, 'Label first'];
+        yield 'Trans before Label' => [TestExampleDoubleLabeledEnum::TransFirst, 'Trans first'];
+    }
+
+    #[TestDox('Uses first attribute when case has both Label and Trans: $_dataName')]
+    #[DataProvider('dataUsesFirstAttributeWhenCaseHasBothLabelAndTransProvider')]
+    public function testUsesFirstAttributeWhenCaseHasBothLabelAndTrans(UnitEnum $enum, string $expected): void
+    {
+        self::assertSame($expected, $this->translator->trans($enum));
     }
 
     #[TestDox('transByAttribute() returns null when no attribute is defined')]
@@ -134,6 +180,18 @@ final class TranslatorTest extends TestCase
             'It\'s progressing...',
             $this->translator->trans(TestExampleTranslatedBackedEnum::InProgress),
         );
+    }
+
+    #[TestDox('Uses label of deprecated Trans attribute before Laravel translator')]
+    public function testUsesLabelOfDeprecatedTransAttributeBeforeLaravelTranslator(): void
+    {
+        $this->laravelTranslator->addLine(
+            'enums.' . TestExampleDeprecatedTransBackedEnum::class . '.in_progress',
+            'Processing backed enum...',
+        );
+
+        self::assertSame('Legacy label', $this->translator->trans(TestExampleDeprecatedTransBackedEnum::InProgress));
+        self::assertSame([], $this->laravelTranslator->requestedLocales);
     }
 
     public function testUsesTranslatorNamespaceAttributeForPureEnum(): void
