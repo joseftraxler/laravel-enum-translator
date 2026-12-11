@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Examples;
 
-use JosefTraxler\LaravelEnumTranslator\Attributes\Trans;
+use JosefTraxler\LaravelEnumTranslator\Attributes\Label;
 
 enum TestExampleRelabeledEnum
 {
-    #[Trans('Work in progress')]
+    #[Label('Work in progress')]
     case InProgress;
     case Done;
 }

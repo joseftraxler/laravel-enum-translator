@@ -37,8 +37,10 @@ The facade `JosefTraxler\LaravelEnumTranslator\Facades\Translator` of the contra
 
 | Attribute                                      | Target   | Effect                                                                                               |
 |------------------------------------------------|----------|------------------------------------------------------------------------------------------------------|
-| `Attributes\Trans(string $label)`              | a case   | a [fixed label](fixed-labels.md) in every locale                                                     |
+| `Attributes\Label(string $label)`              | a case   | a [fixed label](fixed-labels.md) in every locale                                                     |
 | `Attributes\TranslatorNamespace(string $path)` | the enum | the [namespace](translations.md#custom-namespace) of its translations instead of `enums.{EnumClass}` |
+
+`Attributes\Trans(string $label)` is a deprecated alias of `Attributes\Label` and will be removed in 2.0.
 
 ---
 

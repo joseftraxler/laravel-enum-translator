@@ -1,27 +1,27 @@
 # Fixed labels
 
-- [The attribute Trans](#the-attribute-trans)
+- [The attribute Label](#the-attribute-label)
 - [Precedence and locales](#precedence-and-locales)
 
-## The attribute Trans
+## The attribute Label
 
-An enum in a single language can define its labels with the `#[Trans]` attribute on its cases, without a language file:
+An enum in a single language can define its labels with the `#[Label]` attribute on its cases, without a language file:
 
 ```php
-use JosefTraxler\LaravelEnumTranslator\Attributes\Trans;
+use JosefTraxler\LaravelEnumTranslator\Attributes\Label;
 use JosefTraxler\LaravelEnumTranslator\TranslatableEnum;
 
 enum Priority: string
 {
     use TranslatableEnum;
 
-    #[Trans('Low')]
+    #[Label('Low')]
     case Low = 'low';
 
-    #[Trans('Normal')]
+    #[Label('Normal')]
     case Normal = 'normal';
 
-    #[Trans('Urgent')]
+    #[Label('Urgent')]
     case High = 'high';
 }
 
@@ -33,6 +33,9 @@ A case with the attribute does not ask the translator, so it costs no lookups an
 [missing key handler](translations.md#missing-translations). Give the attribute to all cases of such an enum:
 a case without it is looked up in the language files and, when it has no translation there, reported as missing
 before it gets its [fallback label](fallback-labels.md).
+
+The attribute `#[Trans]` is a deprecated alias of `#[Label]` and still works the same way; it will be removed
+in 2.0, so replace it with `#[Label]`.
 
 ## Precedence and locales
 

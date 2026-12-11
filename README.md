@@ -90,23 +90,23 @@ See [translations](docs/translations.md) for the keys, a custom namespace and mi
 
 ### Fixed labels
 
-An enum in a single language can define its labels with the `#[Trans]` attribute:
+An enum in a single language can define its labels with the `#[Label]` attribute:
 
 ```php
-use JosefTraxler\LaravelEnumTranslator\Attributes\Trans;
+use JosefTraxler\LaravelEnumTranslator\Attributes\Label;
 use JosefTraxler\LaravelEnumTranslator\TranslatableEnum;
 
 enum Priority: string
 {
     use TranslatableEnum;
 
-    #[Trans('Low')]
+    #[Label('Low')]
     case Low = 'low';
 
-    #[Trans('Normal')]
+    #[Label('Normal')]
     case Normal = 'normal';
 
-    #[Trans('Urgent')]
+    #[Label('Urgent')]
     case High = 'high';
 }
 
@@ -118,7 +118,7 @@ Priority::High->trans(locale: 'de'); // "Urgent"
 
 A label is taken from the first source that has it:
 
-1. the attribute `#[Trans]` of the case,
+1. the attribute `#[Label]` of the case,
 2. the Laravel translator – the requested (or current) locale, then the fallback locale,
 3. the [fallback label](docs/fallback-labels.md) made from the value of a string-backed enum or the name of the case.
 
@@ -179,7 +179,7 @@ See [Filament](docs/integrations/filament.md) for the supported versions.
 
 - **[Translations](docs/translations.md)** – labels from Laravel language files in the requested, current or fallback
   locale, keyed by the enum class and its values, with a custom namespace and Laravel's missing key handler
-- **[Fixed labels](docs/fixed-labels.md)** – labels of enums in a single language with the `#[Trans]` attribute
+- **[Fixed labels](docs/fixed-labels.md)** – labels of enums in a single language with the `#[Label]` attribute
 - **[Fallback labels](docs/fallback-labels.md)** – a readable label made from the value or the name of the case,
   keeping acronyms such as `XML` or `IDs`
 - **[Displaying labels](docs/displaying-labels.md)** – Blade, select options, API responses and notifications

@@ -3,7 +3,7 @@
 - [The source of the label](#the-source-of-the-label)
 - [Conversion rules](#conversion-rules)
 
-A case without the attribute [`#[Trans]`](fixed-labels.md) and without a [translation](translations.md) gets a label
+A case without the attribute [`#[Label]`](fixed-labels.md) and without a [translation](translations.md) gets a label
 made from the enum itself. It is enough whenever the values or the names of the cases read well, e.g. in an internal
 tool, and it keeps a case readable until its translation is written.
 
