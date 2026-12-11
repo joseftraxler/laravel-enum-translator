@@ -6,6 +6,7 @@ namespace Tests\Unit;
 
 use Illuminate\Translation\ArrayLoader;
 use Illuminate\Translation\Translator as LaravelTranslator;
+use JosefTraxler\LaravelEnumTranslator\TranslationMap;
 use JosefTraxler\LaravelEnumTranslator\Translator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestDox;
@@ -13,6 +14,7 @@ use PHPUnit\Framework\TestCase;
 use Tests\Examples\TestExampleCustomNamespaceDottedBackedEnum;
 use Tests\Examples\TestExampleDottedBackedEnum;
 use Tests\Examples\TestExampleIntBackedEnum;
+use Tests\Examples\TestExampleSimpleEnum;
 use UnitEnum;
 
 // Runs against the real Laravel translator, because its dot semantics,
@@ -267,6 +269,62 @@ final class LaravelTranslatorTest extends TestCase
 
         self::assertSame('In Progress', $this->translator->trans(TestExampleIntBackedEnum::InProgress));
         self::assertSame(['enums.' . TestExampleIntBackedEnum::class . '.1'], $reportedKeys->getArrayCopy());
+    }
+
+    /**
+     * @return iterable<string, array{UnitEnum, string}>
+     */
+    public static function dataTranslatesValueFromTranslationsMappedFromCasesProvider(): iterable
+    {
+        yield 'string-backed enum' => [TestExampleDottedBackedEnum::Pending, 'Čeká'];
+        yield 'value with dot' => [TestExampleDottedBackedEnum::UsersView, 'Vidí uživatele'];
+        yield 'int-backed enum' => [TestExampleIntBackedEnum::XMLParser, 'XML parser'];
+        yield 'pure enum' => [TestExampleSimpleEnum::InProgress, 'Probíhá'];
+        yield 'custom translator namespace' => [TestExampleCustomNamespaceDottedBackedEnum::UsersView, 'Vidí uživatele'];
+    }
+
+    #[DataProvider('dataTranslatesValueFromTranslationsMappedFromCasesProvider')]
+    public function testTranslatesValueFromTranslationsMappedFromCases(UnitEnum $enum, string $expected): void
+    {
+        $this->addEnumsGroup('cs', [
+            TestExampleDottedBackedEnum::class => TranslationMap::fromCases(
+                TestExampleDottedBackedEnum::class,
+                fn (TestExampleDottedBackedEnum $case): string => match ($case) {
+                    TestExampleDottedBackedEnum::UsersView => 'Vidí uživatele',
+                    TestExampleDottedBackedEnum::UsersEdit => 'Upravuje uživatele',
+                    TestExampleDottedBackedEnum::UsersDelete => 'Maže uživatele',
+                    TestExampleDottedBackedEnum::Pending => 'Čeká',
+                },
+            ),
+            TestExampleIntBackedEnum::class => TranslationMap::fromCases(
+                TestExampleIntBackedEnum::class,
+                fn (TestExampleIntBackedEnum $case): string => match ($case) {
+                    TestExampleIntBackedEnum::InProgress => 'Probíhá',
+                    TestExampleIntBackedEnum::XMLParser => 'XML parser',
+                    TestExampleIntBackedEnum::STATUS_OPEN => 'Otevřeno',
+                    TestExampleIntBackedEnum::in__progress => 'Stále probíhá',
+                },
+            ),
+            TestExampleSimpleEnum::class => TranslationMap::fromCases(
+                TestExampleSimpleEnum::class,
+                fn (TestExampleSimpleEnum $case): string => match ($case) {
+                    TestExampleSimpleEnum::InProgress => 'Probíhá',
+                },
+            ),
+        ]);
+        $this->addGroup('cs', 'tests', [
+            'enums' => [
+                'permissions' => TranslationMap::fromCases(
+                    TestExampleCustomNamespaceDottedBackedEnum::class,
+                    fn (TestExampleCustomNamespaceDottedBackedEnum $case): string => match ($case) {
+                        TestExampleCustomNamespaceDottedBackedEnum::UsersView => 'Vidí uživatele',
+                        TestExampleCustomNamespaceDottedBackedEnum::Pending => 'Čeká',
+                    },
+                ),
+            ],
+        ]);
+
+        self::assertSame($expected, $this->translator->trans($enum));
     }
 
     /**

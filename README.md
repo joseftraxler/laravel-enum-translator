@@ -178,7 +178,8 @@ See [Filament](docs/integrations/filament.md) for the supported versions.
 ## Features
 
 - **[Translations](docs/translations.md)** – labels from Laravel language files in the requested, current or fallback
-  locale, keyed by the enum class and its values, with a custom namespace and Laravel's missing key handler
+  locale, keyed by the enum class and its values, with a custom namespace, Laravel's missing key handler
+  and complete translations of every case checked by PHPStan
 - **[Fixed labels](docs/fixed-labels.md)** – labels of enums in a single language with the `#[Label]` attribute
 - **[Fallback labels](docs/fallback-labels.md)** – a readable label made from the value or the name of the case,
   keeping acronyms such as `XML` or `IDs`

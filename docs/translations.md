@@ -7,6 +7,8 @@
 - [Locales](#locales)
 - [Custom namespace](#custom-namespace)
 - [Missing translations](#missing-translations)
+- [Complete translations](#complete-translations)
+  - [Checking with PHPStan](#checking-with-phpstan)
 - [Troubleshooting](#troubleshooting)
 
 Language files are the source of labels for enums in multiple languages. A case with the attribute
@@ -172,6 +174,80 @@ Lang::handleMissingKeysUsing(function (string $key): ?string {
 ```
 
 A case with the attribute `#[Label]` is never reported.
+
+## Complete translations
+
+A plain array may leave out values, which then come from the fallback locale, see [locales](#locales). To require
+a translation of every case instead, build the translations with `TranslationMap::fromCases()` and a `match` over
+the enum:
+
+```php
+// lang/en/enums.php
+use App\Enums\Status;
+use JosefTraxler\LaravelEnumTranslator\TranslationMap;
+
+return [
+    Status::class => TranslationMap::fromCases(Status::class, fn (Status $case) => match ($case) {
+        Status::Pending => 'Pending',
+        Status::InProgress => 'In progress',
+        Status::Completed => 'Completed',
+    }),
+];
+```
+
+`fromCases()` calls the callback for each case and returns the translations of the enum keyed in the same way as
+a plain array, by the value of a backed enum or the name of a pure enum. The key of the enum stays in the language
+file, so it works with a [custom namespace](#custom-namespace) too. The callback returns a string for every case,
+there is no way to leave a case to the fallback locale.
+
+A case missing in the `match` throws `UnhandledMatchError` when Laravel loads the language file. The error is not
+caught: every translation from that file fails in that locale, not only those of the enum, and in every other locale
+that falls back to it for a missing translation. Laravel does not cache a file that failed to load, so the error
+repeats on every lookup. The missing case shows up at the first label rather than as a fallback label in production.
+
+Use `fromCases()` for the locales that translate every case, typically the fallback locale with the default texts.
+Keep a plain array for a locale with partial translations that relies on the fallback locale.
+
+### Checking with PHPStan
+
+Add `lang/` to the paths of PHPStan in the application, so a missing case is reported even without a test that
+loads the language file:
+
+```neon
+# phpstan.neon
+parameters:
+    paths:
+        - app
+        - lang
+```
+
+A German translation without `Status::Completed` is then reported as:
+
+```php
+// lang/de/enums.php
+use App\Enums\Status;
+use JosefTraxler\LaravelEnumTranslator\TranslationMap;
+
+return [
+    Status::class => TranslationMap::fromCases(Status::class, fn (Status $case) => match ($case) {
+        Status::Pending => 'Ausstehend',
+        Status::InProgress => 'In Bearbeitung',
+    }),
+];
+```
+
+```text
+ ------ ---------------------------------------------------
+  Line   lang/de/enums.php
+ ------ ---------------------------------------------------
+  7      Match expression does not handle remaining value:
+         App\Enums\Status::Completed
+         🪪  match.unhandled
+ ------ ---------------------------------------------------
+```
+
+The type of `$case` is inferred from the enum class, so `fn ($case) => match ($case) { … }` without the type
+is checked as well.
 
 ## Troubleshooting
 
