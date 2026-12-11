@@ -1,6 +1,9 @@
 <div align="center">
 
-# Laravel Enum Translator
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="logos/logo-dark.svg">
+  <img src="logos/logo-light.svg" alt="Laravel Enum Translator" width="570">
+</picture>
 
 Labels for native PHP enums in Laravel – from language files, a fixed attribute or the enum itself.
 
