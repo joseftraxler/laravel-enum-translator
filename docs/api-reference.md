@@ -2,6 +2,7 @@
 
 - [TranslatableEnum](#translatableenum)
 - [TranslatableEnumWithLabel](#translatableenumwithlabel)
+- [TranslationMap](#translationmap)
 - [Translator](#translator)
 - [Attributes](#attributes)
 
@@ -23,6 +24,18 @@ with `getLabel()` for an enum implementing the `HasLabel` interface of [Filament
 | Method               | Returns                                     |
 |----------------------|---------------------------------------------|
 | `getLabel(): string` | the label of the case in the current locale |
+
+## TranslationMap
+
+`JosefTraxler\LaravelEnumTranslator\TranslationMap`, a helper for language files,
+see [complete translations](translations.md#complete-translations).
+
+| Method                                                 | Returns                                                                                                   |
+|--------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
+| `static fromCases(string $enum, Closure $label): array` | the labels returned by `$label` for all cases of `$enum`, keyed by the value, or the name in a pure enum |
+
+`$enum` is `class-string<T>` of an enum `T`, `$label` is `Closure(T): string`. An exception thrown by `$label`,
+such as `UnhandledMatchError` of a missing case, is not caught.
 
 ## Translator
 
