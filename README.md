@@ -5,6 +5,8 @@
   <img src="logos/logo-light.svg" alt="Laravel Enum Translator" width="570">
 </picture>
 
+## _'Cause every case has something to say._
+
 Labels for native PHP enums in Laravel – from language files, a fixed attribute or the enum itself.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/joseftraxler/laravel-enum-translator/CI.yml?branch=main&style=flat-square&label=CI)](https://github.com/joseftraxler/laravel-enum-translator/actions/workflows/CI.yml)
