@@ -1,0 +1,45 @@
+# API reference
+
+- [TranslatableEnum](#translatableenum)
+- [TranslatableEnumWithLabel](#translatableenumwithlabel)
+- [Translator](#translator)
+- [Attributes](#attributes)
+
+## TranslatableEnum
+
+`JosefTraxler\LaravelEnumTranslator\TranslatableEnum`, a trait for enums.
+
+| Method                                                | Returns                                                                                                |
+|-------------------------------------------------------|--------------------------------------------------------------------------------------------------------|
+| `trans(?string $locale = null): string`               | the label of the case in the given locale, or the current one                                          |
+| `static selectOptions(?string $locale = null): array` | the labels of all cases keyed by the value, or the name in a pure enum                                 |
+| `toHtml(): string`                                    | the label in the current locale escaped with `e()`, printed by Blade when the enum implements `Htmlable` |
+
+## TranslatableEnumWithLabel
+
+`JosefTraxler\LaravelEnumTranslator\Integrations\Filament\TranslatableEnumWithLabel` extends `TranslatableEnum`
+with `getLabel()` for an enum implementing the `HasLabel` interface of [Filament](integrations/filament.md).
+
+| Method               | Returns                                     |
+|----------------------|---------------------------------------------|
+| `getLabel(): string` | the label of the case in the current locale |
+
+## Translator
+
+The facade `JosefTraxler\LaravelEnumTranslator\Facades\Translator` of the contract
+`JosefTraxler\LaravelEnumTranslator\Contracts\Translator`, see [customization](customization.md).
+
+| Method                                                  | Returns                                                       |
+|---------------------------------------------------------|---------------------------------------------------------------|
+| `trans(UnitEnum $enum, ?string $locale = null): string` | the label of any case in the given locale, or the current one |
+
+## Attributes
+
+| Attribute                                      | Target   | Effect                                                                                               |
+|------------------------------------------------|----------|------------------------------------------------------------------------------------------------------|
+| `Attributes\Trans(string $label)`              | a case   | a [fixed label](fixed-labels.md) in every locale                                                     |
+| `Attributes\TranslatorNamespace(string $path)` | the enum | the [namespace](translations.md#custom-namespace) of its translations instead of `enums.{EnumClass}` |
+
+---
+
+[Documentation](README.md)
