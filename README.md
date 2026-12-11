@@ -47,6 +47,18 @@ Status::InProgress->trans(); // "In progress"
 Status::selectOptions(); // ['pending' => 'Pending', 'in_progress' => 'In progress', 'completed' => 'Completed']
 ```
 
+The trait is only a shortcut. The translator gives the label of any enum, also one without the trait, e.g. an enum
+of another package:
+
+```php
+use JosefTraxler\LaravelEnumTranslator\Facades\Translator;
+
+Translator::trans(Status::InProgress); // "In progress"
+Translator::trans(Status::InProgress, 'de'); // "In Bearbeitung" with the German translations below
+```
+
+See [getting started](docs/getting-started.md#any-enum) for more.
+
 ## Usage
 
 ### Translations
@@ -185,7 +197,8 @@ See [Filament](docs/integrations/filament.md) for the supported versions.
   keeping acronyms such as `XML` or `IDs`
 - **[Displaying labels](docs/displaying-labels.md)** – Blade, select options, API responses and notifications
 - **Integrations** – labels of enums in [Filament](docs/integrations/filament.md)
-- **[Customization](docs/customization.md)** – the facade `Translator` for any enum and a replaceable implementation
+- **[Any enum](docs/getting-started.md#any-enum)** – labels of enums without the trait through the facade `Translator`
+- **[Customization](docs/customization.md)** – a replaceable implementation of the translator
 - **[API reference](docs/api-reference.md)** – methods of the traits, the facade and the attributes
 
 ## Documentation

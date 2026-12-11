@@ -37,7 +37,9 @@ Select::make('priority')
 ```
 
 The labels come from the same [sources](../getting-started.md#sources-of-a-label) as `trans()`, so an enum
-with [translations](../translations.md) is labelled in the locale of the panel.
+with [translations](../translations.md) is labelled in the locale of the panel. "WithLabel" in the name of the trait
+refers to `getLabel()` of the `HasLabel` interface, not to the `#[Label]` attribute: the attribute works without this
+trait, and `getLabel()` works without the attribute.
 
 ## Supported versions
 

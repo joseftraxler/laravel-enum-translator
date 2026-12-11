@@ -40,7 +40,8 @@ such as `UnhandledMatchError` of a missing case, is not caught.
 ## Translator
 
 The facade `JosefTraxler\LaravelEnumTranslator\Facades\Translator` of the contract
-`JosefTraxler\LaravelEnumTranslator\Contracts\Translator`, see [customization](customization.md).
+`JosefTraxler\LaravelEnumTranslator\Contracts\Translator`, for any enum, see [any enum](getting-started.md#any-enum)
+and [customization](customization.md).
 
 | Method                                                  | Returns                                                       |
 |---------------------------------------------------------|---------------------------------------------------------------|

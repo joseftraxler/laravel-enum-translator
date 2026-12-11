@@ -1,8 +1,43 @@
 # Getting started
 
+- [Any enum](#any-enum)
 - [Adding the trait](#adding-the-trait)
 - [Backed and pure enums](#backed-and-pure-enums)
 - [Sources of a label](#sources-of-a-label)
+
+## Any enum
+
+The translator gives the label of any enum, without any change to the enum. Call it through the facade
+`JosefTraxler\LaravelEnumTranslator\Facades\Translator`:
+
+```php
+use JosefTraxler\LaravelEnumTranslator\Facades\Translator;
+
+Translator::trans(Status::Pending); // "Pending"
+Translator::trans(Status::Pending, 'de'); // "Ausstehend" with the German translations
+```
+
+or inject the contract `JosefTraxler\LaravelEnumTranslator\Contracts\Translator`:
+
+```php
+use JosefTraxler\LaravelEnumTranslator\Contracts\Translator;
+
+final class StatusPresenter
+{
+    public function __construct(
+        private readonly Translator $translator,
+    ) {
+    }
+
+    public function label(Status $status): string
+    {
+        return $this->translator->trans($status);
+    }
+}
+```
+
+This works for enums you cannot change, e.g. enums of other packages. The traits below are a shortcut on top
+of the translator: they add `trans()` and other methods to the enum itself.
 
 ## Adding the trait
 
